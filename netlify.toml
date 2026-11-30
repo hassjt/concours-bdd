@@ -1,0 +1,10 @@
+# Déploiement Netlify du registre public Barbe & Arabe-Barbe
+# Aucun build : Netlify publie tel quel le dossier « registre ».
+[build]
+  publish = "registre"
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
