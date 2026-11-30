@@ -309,11 +309,11 @@ function declHtml(i){
   const z=v=>v?v:'<span class="nc">0</span>';
   const rows=ys.map(y=>{const o=P[y],t=o[0]+o[1]+o[2],r=ran.get(+y)||0,ok=+y<=lim;
     if(ok){T[0]+=o[1];T[1]+=o[0];T[2]+=o[2];T[3]+=t;T[4]+=r}
-    return `<tr${ok?'':' class="nc"'}><td>${y}</td><td>${y-1}</td><td class="n">${z(o[1])}</td><td class="n">${z(o[0])}</td>${hasX?`<td class="n">${z(o[2])}</td>`:''}<td class="n"><b>${t}</b></td><td class="n">${ok?r:'—'}</td><td class="n">${ok&&t?Math.min(100,r/t*100).toFixed(0)+' %':''}</td></tr>`}).join('');
+    return `<tr${ok?'':' class="nc"'}><td>${y}</td><td class="n">${z(o[1])}</td><td class="n">${z(o[0])}</td>${hasX?`<td class="n">${z(o[2])}</td>`:''}<td class="n"><b>${t}</b></td><td class="n">${ok?r:'—'}</td><td class="n">${ok&&t?Math.min(100,r/t*100).toFixed(0)+' %':''}</td></tr>`}).join('');
   return `<section class="section"><h3>Produits déclarés à la SOREC <small class="nc">(${T[3]} nés jusqu'en ${lim})</small></h3>
   <p class="nc">Naissances déclarées par année, d'après la fiche SOREC de l'étalon. Les concours commencent à 2 ans : les produits nés après ${lim} sont grisés et ne comptent pas dans les totaux. « Ont concouru » compte les produits présents dans ce registre (concours 2019–2026).</p>
-  <div class="tbl"><table><thead><tr><th>Nés en</th><th>Saillie</th><th class="n">Barbe</th><th class="n">Arabe-Barbe</th>${hasX?'<th class="n">Autre</th>':''}<th class="n">Total</th><th class="n">Ont concouru</th><th class="n">%</th></tr></thead><tbody>${rows}
-  <tr><td colspan="2"><b>Total</b></td><td class="n"><b>${T[0]}</b></td><td class="n"><b>${T[1]}</b></td>${hasX?`<td class="n"><b>${T[2]}</b></td>`:''}<td class="n"><b>${T[3]}</b></td><td class="n"><b>${T[4]}</b></td><td class="n"><b>${T[3]?Math.min(100,T[4]/T[3]*100).toFixed(1).replace('.',',')+' %':''}</b></td></tr></tbody></table></div></section>`;
+  <div class="tbl"><table><thead><tr><th>Nés en</th><th class="n">Barbe</th><th class="n">Arabe-Barbe</th>${hasX?'<th class="n">Autre</th>':''}<th class="n">Total</th><th class="n">Ont concouru</th><th class="n">%</th></tr></thead><tbody>${rows}
+  <tr><td><b>Total</b></td><td class="n"><b>${T[0]}</b></td><td class="n"><b>${T[1]}</b></td>${hasX?`<td class="n"><b>${T[2]}</b></td>`:''}<td class="n"><b>${T[3]}</b></td><td class="n"><b>${T[4]}</b></td><td class="n"><b>${T[3]?Math.min(100,T[4]/T[3]*100).toFixed(1).replace('.',',')+' %':''}</b></td></tr></tbody></table></div></section>`;
 }
 function statsRows(){
   const M=new Map(),k=ST.kind;
