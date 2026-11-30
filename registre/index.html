@@ -240,6 +240,12 @@ function viewHorse(i){
   const kids=[...(kidsBySire.get(i)||[]),...(kidsByDam.get(i)||[])].sort((a,b)=>(D.H[b][3]||0)-(D.H[a][3]||0));
   const ents=entriesByHorse[i].map(k=>D.E[k]).sort((a,b)=>(D.C[b[0]][0]-D.C[a[0]][0])||String(D.C[b[0]][5]||'').localeCompare(String(D.C[a[0]][5]||'')));
   const kv=[['Race',h[1]],['Sexe',sexeTxt(h[2])],['Naissance',h[3]],['Robe',h[4]],['Sang arabe',h[5]],['Propriétaire',h[9]],['Naisseur',h[10]],['N° SOREC',h[11]]].filter(x=>x[1]);
+  if(h[2]!=='F'){const P=h[13];
+    if(P){let A=0,B=0,X=0,lA=0,lB=0,lX=0;const lim=NOW_YEAR-AGE_MIN;for(const [y,o] of Object.entries(P)){A+=o[0];B+=o[1];X+=o[2];if(+y<=lim){lA+=o[0];lB+=o[1];lX+=o[2]}}
+      const sp=(a,b,x)=>[b&&b+' Barbe',a&&a+' Arabe-Barbe',x&&x+' autre'].filter(Boolean).join(', ');
+      kv.push(['Produits déclarés SOREC',`${A+B+X} (${sp(A,B,X)}) ${lA+lB+lX<A+B+X?` · dont ${lA+lB+lX} nés jusqu'en ${lim}`:''}`])}
+    const ks=kidsBySire.get(i)||[];
+    if(ks.length){const r=ks.filter(k=>entriesByHorse[k].length).length;kv.push(['Produits au registre',`${ks.length}, dont ${r} ayant concouru`])}}
   $('#view').innerHTML=`<a class="back" href="#chevaux">← Tous les chevaux</a>
   <article class="fiche"><h2>${esc(h[0])}</h2>
   <div class="sub">${raceChip(h[1])}<span>${sexeTxt(h[2])}${h[3]?' · né'+(h[2]==='F'?'e':'')+' en '+yr(h[3]):''}</span></div>
