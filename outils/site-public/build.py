@@ -40,7 +40,7 @@ for e in sorted(E,key=lambda e:(ci[e['concoursId']],e['classe'],e.get('rang') or
   lab=re.sub(r"\s+—\s+(rang indiqué par l'utilisateur.*|rang 11 ou 12 attribué.*|notes illisibles.*)$","",lab)
   if e.get('rangInconnu') and not e.get('rang'): st=st or 2
   Eout.append([ci[e['concoursId']],hi[e['horseId']],e['classe'],L(lab),e.get('dossard'),e.get('rang'),num(e.get('note')),num(typ),num(e.get('mouvement')),e.get('titre'),st,O(e.get('proprietaire'))])
-d={'C':Cout,'H':Hout,'E':Eout,'L':labs,'O':own,'maj':'2026-11-30'}
+d={'C':Cout,'H':Hout,'E':Eout,'L':labs,'O':own,'maj':__import__('datetime').date.today().isoformat()}
 s=json.dumps(d,ensure_ascii=False,separators=(',',':'))
 open('site/data.json','w').write(s)
 print(len(s)/1e6,'MB',len(Cout),len(Hout),len(Eout),len(labs))
