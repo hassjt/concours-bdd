@@ -1,0 +1,22 @@
+window.__P=document.querySelector('form[id$=":form"][id*="equides"]').id;
+window.__F=document.getElementById(window.__P);
+window.__url="/chevaux/recherche-chevaux?portletInfo=/__rsPE-Esirema-Portlets0x2portlet0x1equides!65763cdf-af24-43e4-98a5-2930ff2d85f1/__ri0x3pages0x3chevaux0x3equideList0x2jsf&__jpfbJSFTARGET=%2Fpages%2Fchevaux%2FequideList.xhtml&javax.portlet.faces.InProtocolResourceLink=true";
+window.__FICHE="/chevaux/recherche-chevaux?portletInfo=/__pmPE-Esirema-Portlets0x2portlet0x1equides!65763cdf-af24-43e4-98a5-2930ff2d85f1_view/__wsPE-Esirema-Portlets0x2portlet0x1equides!65763cdf-af24-43e4-98a5-2930ff2d85f1_normal/__rpPE-Esirema-Portlets0x2portlet0x1equides!65763cdf-af24-43e4-98a5-2930ff2d85f1___jpfbJSFTARGET/view0xc3A0xc2Fpages0xc2Fchevaux0xc2Fequide0x2xhtml&";
+window.__base=()=>{const fd=new URLSearchParams(); for(const e of __F.querySelectorAll('input,select')){ if(!e.name||e.type=='submit'||e.type=='button')continue; fd.append(e.name,e.value);} return fd;};
+window.__parse=(x0)=>{const x=x0.replace(/\]\]><!\[CDATA\[/g,''); const i=x.search(/<tbody id="[^"]*j_idt42_data"/); if(i<0) return null; let j=x.indexOf('</tbody>',i); if(j<0) j=x.indexOf('</table>',i); if(j<0) j=x.length; const d=new DOMParser().parseFromString('<table>'+x.slice(i,j)+'</tbody></table>','text/html');
+ return [...d.querySelectorAll('tr')].filter(tr=>tr.cells.length>=6).map(tr=>{const c=[...tr.cells].map(td=>td.textContent.trim().replace(/\s+/g,' ')); const inp=tr.querySelector('input.pe_detail'); const id=inp&&((inp.getAttribute('onclick')||'').match(/'identifiant':'(\d+)'/)||[])[1]; return {nom:c[0],race:c[1],annee:c[2],pere:c[3],mere:c[4],pm:c[5],id,btn:inp&&inp.name};});};
+window.__search=async(nom,race,type,du,au)=>{const P=__P; const fd=__base(); fd.set(P+':j_idt14',nom);
+ const sel=(n,t)=>{const s=__F.querySelector('[name="'+P+n+'"]'); const o=[...s.options].find(o=>o.text.trim()==t); return o?o.value:'';};
+ fd.set(P+':j_idt18_input',race?sel(':j_idt18_input',race):''); fd.set(P+':j_idt32_input',type?sel(':j_idt32_input',type):''); fd.set(P+':j_idt24_input',du||''); fd.set(P+':j_idt26_input',au||'');
+ fd.set('javax.faces.partial.ajax','true'); fd.set('javax.faces.source',P+':j_idt39'); fd.set('javax.faces.partial.execute','@all'); fd.set('javax.faces.partial.render',P+':idDetailPanel'); fd.set(P+':j_idt39',P+':j_idt39');
+ const r=await fetch(__url,{method:'POST',body:fd,headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','Faces-Request':'partial/ajax','X-Requested-With':'XMLHttpRequest'},credentials:'include'});
+ window.__lastX=await r.text(); return __parse(__lastX);};
+window.__s=async(...a)=>{ for(let k=0;k<2;k++){ const r=await Promise.race([__search(...a).catch(()=>null), new Promise(res=>setTimeout(()=>res('T'),20000))]); if(r!=='T'&&r!==null) return r; } return [];};
+window.__openFiche=async(row)=>{const fd=__base(); fd.set(row.btn,row.btn); fd.set('identifiant',row.id); fd.set('viewId','/pages/chevaux/equideList.xhtml');
+ await fetch(__F.action,{method:'POST',body:fd,credentials:'include',redirect:'manual'});
+ const x=await (await fetch(__FICHE,{credentials:'include'})).text(); window.__ficheX=x; return x;};
+window.__ident=(x)=>{const d=new DOMParser().parseFromString(x,'text/html'); d.querySelectorAll('script').forEach(s=>s.remove()); const t=d.body.textContent.replace(/\s+/g,' ');
+ const g=(re)=>{const m=t.match(re);return m?(m[1]||'').trim():''};
+ return {nom:g(/Nom : (.+?) \([MF]\)/), sexe:g(/Nom : .+? \(([MF])\)/), race:g(/Race : (.+?)(?:% sang|Naissance)/), sang:g(/% sang Arab : ([\d,]+)/), naiss:g(/Naissance : (\d{4})/), robe:g(/Robe : (.+?) ?Propri/), prop:g(/Propri.taire : (.*?) ?Naisseur/), naisseur:g(/Naisseur : (.*?) ?(?:Nouvelle|Produits|Saillies|$)/), par:g(/(Par .+?) ?Robe :/)};};
+window.__norm=s=>(s||'').toUpperCase().replace(/\s+/g,' ').trim();
+'ok'
