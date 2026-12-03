@@ -1,0 +1,60 @@
+{
+  "manifest_version": "0.2",
+  "name": "sorec",
+  "display_name": "sorec",
+  "version": "1.1.0",
+  "description": "Recherche, fiche, produits et pédigrées des chevaux Barbe et Arabe-Barbe sur haras.sorec.ma, en arrière-plan (lecture seule du site).",
+  "long_description": "Utilisé par le Registre Barbe / Arabe-Barbe : interroge directement le site de la SOREC par requêtes HTTP, sans ouvrir de navigateur. Outils : sorec_chercher (homonymes), sorec_cheval (fiche + produits), sorec_pedigree (arbre jusqu'à la 4e génération), sorec_pedigrees_lot (relevé d'une liste en arrière-plan, enregistré dans Téléchargements/sorec) et sorec_lot_statut (avancement).",
+  "author": {
+    "name": "Hassan Janati"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "sorec_chercher",
+      "description": "Homonymes Barbe / Arabe-Barbe d'un nom à la SOREC"
+    },
+    {
+      "name": "sorec_cheval",
+      "description": "Fiche SOREC et produits d'un cheval"
+    },
+    {
+      "name": "sorec_pedigree",
+      "description": "Pédigrée SOREC d'un cheval (3 ou 4 générations)"
+    },
+    {
+      "name": "sorec_pedigrees_lot",
+      "description": "Pédigrées d'une liste de chevaux en arrière-plan, enregistrés dans Téléchargements/sorec"
+    },
+    {
+      "name": "sorec_lot_statut",
+      "description": "Avancement d'un relevé en arrière-plan"
+    }
+  ],
+  "keywords": [
+    "sorec",
+    "chevaux",
+    "barbe",
+    "arabe-barbe"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "win32",
+      "darwin",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}
