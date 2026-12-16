@@ -9,7 +9,7 @@ Tous les scripts (site public, lignées, audits) lisent export/courant : un seul
 """
 import json, os, sys, glob, collections
 BASE = '/home/claude/registre/export'
-COLL = ('horses', 'entries', 'concours', 'checks')
+COLL = ('horses', 'entries', 'concours', 'checks', 'pedigrees')
 
 def charger(d=None):
     """Charge un export (par défaut le courant) : {collection: {id: doc}}."""

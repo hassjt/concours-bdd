@@ -1,0 +1,1607 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Registre Barbe &amp; Arabe-Barbe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;1,600;1,700&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: registre de haras — barre de recherche fixe, liste de fiches à gauche, fiche détaillée à droite (plein écran sur mobile) */
+:root{
+  --bg:#f4f3ef; --surface:#ffffff; --sunk:#ebe9e2; --line:#dcd8cc;
+  --ink:#252b2f; --ink2:#5b6368; --ink3:#868c8f;
+  --slate:#3e474d; --gold:#9c8547; --gold-soft:#efe7d1;
+  --or:#b8932e; --argent:#8a9399; --bronze:#a3683a;
+  --ok:#3e7a4f; --ok-soft:#e1eee4; --warn:#9a6a14;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1b1f22; --surface:#242a2e; --sunk:#1f2427; --line:#363e43;
+  --ink:#ecebe6; --ink2:#b3b6b4; --ink3:#868b8c;
+  --slate:#c9ced0; --gold:#cfb46e; --gold-soft:#3a3424;
+  --or:#d9b24a; --argent:#aeb6bb; --bronze:#cc8a57;
+  --ok:#7fc192; --ok-soft:#21352a; --warn:#d6a24a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1b1f22; --surface:#242a2e; --sunk:#1f2427; --line:#363e43;
+  --ink:#ecebe6; --ink2:#b3b6b4; --ink3:#868b8c;
+  --slate:#c9ced0; --gold:#cfb46e; --gold-soft:#3a3424;
+  --or:#d9b24a; --argent:#aeb6bb; --bronze:#cc8a57;
+  --ok:#7fc192; --ok-soft:#21352a; --warn:#d6a24a; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:flex;flex-direction:column;height:100%}
+header.top{padding-block:14px 0;padding-inline:20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{font-family:var(--f-display);font-style:italic;font-weight:700;font-size:28px;letter-spacing:.01em;margin:0;color:var(--slate);text-transform:uppercase;line-height:1}
+.brand h1 b{color:var(--gold);font-weight:700}
+.brand .meta{color:var(--ink3);font-size:13px}
+.brand .sync{margin-left:auto;font-size:12px;color:var(--ink3);font-family:var(--f-mono)}
+nav.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{white-space:nowrap;flex:none;background:none;border:0;padding:8px 12px 10px;font-family:var(--f-display);font-weight:600;font-size:17px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);border-bottom:3px solid transparent;cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--gold)}
+main{flex:1;min-height:0;display:flex}
+.view{flex:1;min-height:0;display:flex}
+.view[hidden]{display:none}
+/* --- Chevaux --- */
+.listcol{width:420px;max-width:100%;display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0;background:var(--bg)}
+.filters{padding:14px 16px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+.searchrow{display:flex;gap:8px}
+.searchrow input{flex:1;min-width:0}
+input[type=search],input[type=text],input[type=number],input[type=date],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px}
+input[type=search]{font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 11px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.chip[aria-pressed="true"]{background:var(--slate);border-color:var(--slate);color:var(--bg)}
+.selrow{display:flex;gap:8px;flex-wrap:wrap}
+.selrow select{flex:1;min-width:110px;font-size:13px;padding:6px 8px}
+.count{font-size:12px;color:var(--ink3);padding:8px 16px;font-family:var(--f-mono);display:flex;justify-content:space-between;gap:8px}
+.list{overflow:auto;flex:1;min-height:0}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:3px solid transparent;width:100%;text-align:left;border-top:0;border-right:0}
+.row:hover{background:var(--sunk)}
+.row[aria-current="true"]{background:var(--surface);border-left-color:var(--gold)}
+.row .nm{font-weight:600;letter-spacing:.01em}
+.row .sub{grid-column:1/-1;font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .right{display:flex;gap:6px;align-items:center}
+.pill{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:var(--sunk);color:var(--ink2);white-space:nowrap}
+.pill.etalon{background:var(--slate);color:var(--bg)}
+.pill.jument{background:var(--gold-soft);color:var(--gold)}
+.pill.q{background:var(--ok-soft);color:var(--ok)}
+.medal{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
+.detail{flex:1;overflow:auto;min-width:0;background:var(--surface)}
+.dwrap{max-width:900px;padding-block:24px 48px;padding-inline:28px}
+.back{display:none}
+.empty{color:var(--ink3);padding:48px 28px;max-width:520px}
+.empty h2{font-family:var(--f-display);font-style:italic;color:var(--ink2);font-size:24px;margin:0 0 8px}
+.dhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px}
+.dhead h2{font-family:var(--f-display);font-style:italic;font-weight:700;font-size:40px;line-height:1;margin:0;text-transform:uppercase;text-wrap:balance;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:18px}
+.facts div{background:var(--surface);padding:9px 12px}
+.facts dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.facts dd{margin:2px 0 0;font-weight:500}
+.link{background:none;border:0;padding:0;color:var(--gold);font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold) 40%,transparent);text-underline-offset:3px;text-align:left}
+h3.sec{font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:30px 0 10px;display:flex;align-items:baseline;gap:10px}
+h3.sec small{font-family:var(--f-body);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink3);font-weight:400}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th[data-col]{cursor:pointer;user-select:none}th[data-col]::after{content:'↕';margin-left:4px;opacity:.35}th[data-col].sa::after{content:'▲';opacity:1}th[data-col].sd::after{content:'▼';opacity:1}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);text-align:left;font-weight:600;padding:8px 10px;background:var(--sunk);white-space:nowrap}
+td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.rank{font-family:var(--f-mono);font-weight:500}
+.rank.r1{color:var(--or)}.rank.r2{color:var(--argent)}.rank.r3{color:var(--bronze)}
+.muted{color:var(--ink3)}
+.lvl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.lvl.national{color:var(--gold)}
+/* timeline strip */
+.strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.strip .yr{border:1px solid var(--line);border-radius:var(--r);padding:6px 10px;min-width:96px;background:var(--bg)}
+.strip .yr b{font-family:var(--f-mono);font-size:13px}
+.strip .yr span{display:block;font-size:12px;color:var(--ink2)}
+/* --- Concours & import --- */
+.page{flex:1;overflow:auto}
+.pwrap{max-width:1040px;padding-block:22px 60px;padding-inline:24px;display:grid;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+.card h2{font-family:var(--f-display);font-weight:600;font-size:22px;letter-spacing:.03em;text-transform:uppercase;margin:0 0 4px}
+.card p{margin:4px 0 0;color:var(--ink2);max-width:68ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}
+label.f{display:grid;gap:4px;font-size:12px;color:var(--ink2);font-weight:600;letter-spacing:.03em}
+label.f input,label.f select{font-weight:400;font-size:14px;color:var(--ink);width:100%}
+textarea{width:100%;min-height:180px;font-family:var(--f-mono);font-size:12.5px;margin-top:12px;resize:vertical}
+.btn{background:var(--slate);color:var(--bg);border:0;border-radius:var(--r);padding:9px 16px;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.note{font-size:13px;color:var(--ink2)}
+.note.err{color:#b2392b}
+.clist{display:grid;gap:8px}
+.citem{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);cursor:pointer;text-align:left;width:100%}
+.citem[aria-current="true"]{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+.citem .y{font-family:var(--f-mono);font-size:16px;color:var(--gold);min-width:44px}
+.crace{margin-top:10px}
+.crh{font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:var(--gold);margin:0 0 6px}
+.cyear+.cyear{border-top:1px solid var(--line)}
+.cyear.open{padding-bottom:14px}
+.cyh{display:flex;align-items:baseline;gap:12px;width:100%;padding:12px 4px;background:none;border:0;cursor:pointer;text-align:left;color:var(--ink)}
+.cyh:hover .yy,.cyh[aria-expanded="true"] .yy{color:var(--gold)}
+.cyh .yy{font-family:var(--f-display);font-weight:600;font-size:22px;letter-spacing:.04em}
+.cyh small{font-size:13px;color:var(--ink3)}
+.cyh .chev{display:inline-block;width:12px;color:var(--ink3);font-size:18px;transition:transform .15s}
+.cyh[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.clev{margin:4px 0 10px 0}
+.clh{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:8px 0 6px}
+.citem .t{font-weight:600}
+.citem .s{font-size:13px;color:var(--ink2)}
+.rankin{width:62px;text-align:right;font-family:var(--f-mono);padding:5px 6px}
+.notein{width:72px;text-align:right;font-family:var(--f-mono);padding:5px 6px}
+td select{padding:5px 6px;font-size:13px}
+.vitem{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;gap:4px;background:var(--surface)}
+.vitem.done{opacity:.6}
+.vitem .vh{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-size:13px;color:var(--ink2)}
+.vitem .vv{font-family:var(--f-mono);font-size:12px;color:var(--ink2);background:var(--sunk);padding:4px 8px;border-radius:4px;overflow-wrap:anywhere}
+.vitem .va{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.vitem .va .btn{padding:5px 10px;font-size:13px}
+.vlist{display:grid;gap:8px;margin-top:12px}
+tr.st{cursor:pointer}
+tr.st:hover td{background:var(--sunk)}
+tr.st td.nmc{font-weight:600}
+tr.st[aria-expanded="true"] td{background:var(--gold-soft)}
+td.m1{color:var(--or);font-weight:600}td.m2{color:var(--argent);font-weight:600}td.m3{color:var(--bronze);font-weight:600}
+tr.stx td{background:var(--bg);font-size:13px;padding:8px 14px 12px}
+tr.stx ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--gold);color:var(--bg);font-size:11px;line-height:18px;text-align:center;vertical-align:2px}
+.editf{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.ro{font-size:13px;color:var(--ink3);background:var(--sunk);padding:8px 12px;border-radius:var(--r)}
+.preview{font-size:13px;margin-top:10px}
+/* Responsive : grand écran centré, téléphone compact (colonnes secondaires masquées, détails sous le nom) */
+.om,.oi{display:none}
+.pwrap{grid-template-columns:minmax(0,1fr);margin-inline:auto}
+.facts{gap:0;background:var(--surface)}
+.facts div{box-shadow:1px 1px 0 var(--line)}
+@media (min-width:1400px){ .pwrap{max-width:1240px} .dwrap{max-width:1040px} }
+@media (max-width:820px){
+  .hm{display:none}
+  .om{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}
+  .stm span{display:inline}
+  .oi{display:inline}
+  td .pill{font-size:10px;letter-spacing:.03em;padding:2px 5px}
+  #stBody td.nmc{min-width:120px}
+  header.top{padding-block:10px 0}
+  .brand{gap:4px 10px}
+  .brand h1{font-size:21px}
+  .brand .meta{display:none}
+  .brand .sync{font-size:11px}
+  nav.tabs{margin-top:6px}
+  nav.tabs button{font-size:15px;padding:6px 10px 8px}
+  .filters{padding:10px 12px;gap:8px}
+  .chip{padding:3px 10px}
+  .row{padding:9px 12px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts div{padding:8px 10px}
+  .strip .yr{min-width:0;flex:1 1 120px}
+  h3.sec{margin-top:24px;font-size:16px;flex-wrap:wrap}
+  table{font-size:13px}
+  th{padding:7px 8px;font-size:10px}
+  td{padding:7px 8px}
+  .card{padding:14px}
+  .card h2{font-size:19px}
+  .card p{font-size:14px}
+  .citem{grid-template-columns:auto 1fr;padding:9px 12px}
+  .citem>.s:last-child{grid-column:2;font-size:12px}
+  .cyh .yy{font-size:20px}
+  .page .pwrap{padding-block:14px 40px;gap:12px}
+}
+@media (max-width:420px){
+  .facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .selrow select{min-width:0;flex:1 1 45%}
+  .brand h1{font-size:19px}
+}
+@media (max-width:820px){
+  .listcol{width:100%;border-right:0}
+  .detail{position:fixed;inset:0;z-index:20;padding-top:env(safe-area-inset-top,0px)}
+  .detail[hidden]{display:none}
+  .back{display:inline-flex;margin-bottom:14px}
+  .dwrap{padding-inline:16px}
+  .dhead h2{font-size:32px}
+  header.top{padding-inline:16px}
+  .pwrap{padding-inline:16px}
+  .brand .sync{margin-left:0;width:100%}
+}
+@media (prefers-reduced-motion:no-preference){.row,.chip,.citem{transition:background .12s,border-color .12s}}
+/* --- Recherche SOREC --- */
+.sorec-cta{margin:12px 16px;padding:12px 14px;border:1px dashed var(--gold);border-radius:var(--r);background:var(--gold-soft);display:grid;gap:8px;font-size:14px}
+.sorec-cta .btn{justify-self:start;padding:6px 12px}
+.slog{margin:10px 0 0;padding-left:20px;font-size:13px;color:var(--ink2);display:grid;gap:2px}
+.slog li.err{color:#b2392b}
+.sbox{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-top:14px;background:var(--bg)}
+.sauto{margin:12px 0 4px;padding:12px 14px;border:1px dashed var(--gold);border-radius:var(--r);background:var(--gold-soft);display:grid;gap:8px;font-size:14px}
+.sauto .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sauto .btn{padding:6px 12px}
+.sauto .cnt{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink2)}
+.sauto .slog{max-height:180px;overflow:auto;margin-top:0}
+tr.yrow td{background:var(--sunk);font-family:var(--f-display);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:14px;color:var(--ink2)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.brand .exp{font:12px var(--f-mono);color:var(--ink2);background:none;border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}
+.brand .exp:hover{border-color:var(--gold)}
+.brand .exp[disabled]{opacity:.5;cursor:default}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Registre <b>Barbe</b> &amp; Arabe-Barbe</h1>
+      <span class="meta">Concours d'élevage SOREC · haras nationaux</span>
+      <span class="sync" id="sync">Chargement…</span>
+      <button class="exp" id="expBtn" type="button" title="Télécharger toute la base (chevaux, résultats, concours, points à vérifier) en un fichier JSON">Exporter la base</button>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-chevaux" aria-selected="true" data-v="chevaux">Chevaux</button>
+      <button role="tab" id="tab-concours" aria-selected="false" data-v="concours">Concours<span class="hm"> &amp; résultats</span></button>
+      <button role="tab" id="tab-stats" aria-selected="false" data-v="stats">Statistiques</button>
+      <button role="tab" id="tab-lign" aria-selected="false" data-v="lign">Lignées</button>
+      <button role="tab" id="tab-import" aria-selected="false" data-v="import">Ajouter une année</button>
+      <button role="tab" id="tab-verif" aria-selected="false" data-v="verif">À vérifier<span class="badge" id="vBadge" hidden></span></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- CHEVAUX -->
+    <section class="view" id="v-chevaux">
+      <div class="listcol">
+        <div class="filters">
+          <div class="searchrow">
+            <input type="search" id="q" placeholder="Nom, père, mère, propriétaire, naisseur…" aria-label="Rechercher un cheval">
+          </div>
+          <div class="chips" id="catChips" role="group" aria-label="Catégorie">
+            <button class="chip" data-cat="" aria-pressed="true">Tous</button>
+            <button class="chip" data-cat="etalon" aria-pressed="false">Étalons</button>
+            <button class="chip" data-cat="jument" aria-pressed="false">Juments</button>
+            <button class="chip" data-cat="poulain" aria-pressed="false">Poulains</button>
+            <button class="chip" data-cat="pouliche" aria-pressed="false">Pouliches</button>
+          </div>
+          <div class="selrow">
+            <select id="fRace" aria-label="Race"><option value="">Toutes races</option><option>Barbe</option><option>Arabe-Barbe</option></select>
+            <select id="fHaras" aria-label="Haras"><option value="">Tous haras</option></select>
+            <select id="fYear" aria-label="Année"><option value="">Toutes années</option></select>
+          </div>
+          <div class="selrow">
+            <select id="fRes" aria-label="Résultat"><option value="">Tous résultats</option><option value="q">Qualifiés niveau supérieur</option><option value="podium">Podium (1–3)</option><option value="national">Présents au national</option></select>
+            <select id="sort" aria-label="Tri"><option value="name">Tri : nom</option><option value="age">Tri : âge</option><option value="prod">Tri : nb de produits</option><option value="best">Tri : meilleur résultat</option></select>
+          </div>
+        </div>
+        <div class="count"><span id="count">—</span><span id="countHint"></span></div>
+        <div class="list" id="list" role="list"></div>
+      </div>
+      <div class="detail" id="detail"></div>
+    </section>
+
+    <!-- CONCOURS -->
+    <section class="view" id="v-concours" hidden>
+      <div class="page"><div class="pwrap">
+        <div class="card">
+          <h2>Concours enregistrés</h2>
+          <p>Choisissez un concours pour voir les engagés par classe et saisir le classement. Les qualifiés pour le niveau supérieur sont calculés à partir du rang.</p>
+          <div class="clist" id="clist" style="margin-top:12px"></div>
+        </div>
+        <div id="cdetail"></div>
+      </div></div>
+    </section>
+
+    <!-- STATISTIQUES -->
+    <section class="view" id="v-stats" hidden>
+      <div class="page"><div class="pwrap">
+        <div class="card">
+          <h2>Statistiques</h2>
+          <p>Classement des pères, mères, naisseurs et propriétaires selon les rangs obtenus par leurs chevaux : 1er, 2e, 3e, et une colonne « 4e et + » pour les autres places classées. Chaque résultat compte une fois par concours et par classe. « Participants » compte les chevaux différents engagés (classés ou non) et « % podium » la part de ces chevaux montés au moins une fois sur le podium (1er à 3e). « Naisseurs-propriétaires » ne retient que les chevaux présentés par leur propre naisseur. Cliquez une ligne pour voir les chevaux concernés.</p>
+          <div class="chips" id="stChips" role="group" aria-label="Classement" style="margin-top:12px">
+            <button class="chip" data-st="pere" aria-pressed="true">Étalons (pères)</button>
+            <button class="chip" data-st="mere" aria-pressed="false">Juments (mères)</button>
+            <button class="chip" data-st="naisseur" aria-pressed="false">Naisseurs</button>
+            <button class="chip" data-st="proprietaire" aria-pressed="false">Propriétaires</button>
+            <button class="chip" data-st="np" aria-pressed="false">Naisseurs-propriétaires</button>
+          </div>
+          <div class="selrow" style="margin-top:10px">
+            <select id="stRace" aria-label="Race des produits"><option value="">Produits : toutes races</option><option value="Barbe">Produits Barbe</option><option value="Arabe-Barbe">Produits Arabe-Barbe</option></select>
+            <select id="stPRace" aria-label="Race de l'étalon ou de la jument"><option value="">Étalon : toutes races</option><option value="Barbe">Étalon Barbe</option><option value="Arabe-Barbe">Étalon Arabe-Barbe</option></select>
+            <select id="stYear" aria-label="Année"><option value="">Toutes années</option></select>
+            <select id="stLevel" aria-label="Niveau"><option value="">Tous niveaux</option><option value="regional">Régional</option><option value="national">National</option></select>
+            <select id="stSort" aria-label="Tri"><option value="med">Tri : 1ers, puis 2es, puis 3es</option><option value="tot">Tri : total de podiums</option><option value="prod">Tri : nb de produits sur le podium</option><option value="pct">Tri : % de participants sur le podium</option><option value="decl">Étalons · produits déclarés à la SOREC</option><option value="dpct">Étalons · % des produits ayant concouru</option></select>
+          </div>
+          <div class="searchrow" style="margin-top:10px"><input type="search" id="stQ" placeholder="Filtrer par nom…" aria-label="Filtrer par nom"></div>
+        </div>
+        <div class="card" style="padding:0">
+          <div class="count" id="stCount">—</div>
+          <div class="tbl" style="border:0;border-top:1px solid var(--line);border-radius:0"><table>
+            <thead><tr><th class="num">#</th><th data-col="name" tabindex="0" id="stHead">Étalon</th><th data-col="m1" tabindex="0" class="num hm" title="1ers">1er</th><th data-col="m2" tabindex="0" class="num hm" title="2es">2e</th><th data-col="m3" tabindex="0" class="num hm" title="3es">3e</th><th data-col="m4" tabindex="0" class="num hm" title="Autres places classées : 4e, 5e, 6e…">4e et +</th><th data-col="tot" tabindex="0" class="num" title="Total des podiums (1er à 3e)"><span class="hm">Podiums</span><span class="oi">Pod.</span></th><th data-col="np" tabindex="0" class="num hm" id="stProdH" title="Chevaux différents classés">Produits</th><th data-col="npart" tabindex="0" class="num" id="stPartH" title="Chevaux différents engagés, classés ou non">Participants</th><th data-col="pct" tabindex="0" class="num" title="Part des participants montés au moins une fois sur le podium (1er à 3e)"><span class="hm">% podium</span><span class="oi">%</span></th><th data-col="decl" tabindex="0" class="num stD" title="Produits déclarés à la SOREC, nés de la première saillie jusqu'à l'année en cours moins 2 (âge minimum pour concourir)"><span class="hm">Produits déclarés</span><span class="oi">Décl.</span></th><th data-col="dpct" tabindex="0" class="num stD" title="Part des produits déclarés (en âge de concourir) qui ont participé à au moins un concours enregistré"><span class="hm">% ayant concouru</span><span class="oi">% conc.</span></th></tr></thead>
+            <tbody id="stBody"></tbody>
+          </table></div>
+          <div class="actions" style="padding:0 16px 14px"><button class="btn ghost" id="stMore" hidden>Afficher plus</button></div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- LIGNEES -->
+    <section class="view" id="v-lign" hidden>
+      <div class="page"><div class="pwrap">
+        <div class="card" id="acCard">
+          <h2>Conseil d'accouplement</h2>
+          <p class="muted">Saisissez une jument : les étalons sont classés selon la réussite de leurs produits en concours, corrigée par les croisements déjà observés entre leur lignée et celle de la jument (étalon et père de l'étalon × père de la jument et père de sa mère). Les étalons qui doubleraient un ancêtre proche de la jument sont mis à part.</p>
+          <div class="selrow" style="margin-top:10px">
+            <input type="search" id="acQ" list="acList" placeholder="Nom de la jument…" aria-label="Nom de la jument" style="flex:2;min-width:220px">
+            <datalist id="acList"></datalist>
+            <select id="acRace" aria-label="Race de la jument"><option value="">Race de la jument (selon la fiche)</option><option value="Barbe">Jument Barbe</option><option value="Arabe-Barbe">Jument Arabe-Barbe</option></select>
+            <select id="acERace" aria-label="Race de l'étalon"><option value="">Étalons de la même race</option><option value="Barbe">Étalons Barbe</option><option value="Arabe-Barbe">Étalons Arabe-Barbe</option><option value="*">Étalons Barbe et Arabe-Barbe</option></select>
+            <select id="acMin" aria-label="Produits minimum"><option value="5">5 produits minimum</option><option value="10" selected>10 produits minimum</option><option value="20">20 produits minimum</option></select>
+            <label class="muted" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="acActif" checked> produit né en 2022 ou après</label>
+            <button class="btn" id="acGo">Proposer les meilleurs croisements</button>
+          </div>
+          <div id="acOut" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <h2>Lignées</h2>
+          <p id="lgIntro">Ancêtres dont les descendants réussissent en concours, d'après les pédigrées SOREC des chevaux nés de 2019 à 2024 (4e génération : nés en 2023 et 2024 seulement). Un descendant compte une fois par ancêtre ; « podium » = au moins une place de 1er à 3e. Les chevaux sans père ni mère sont exclus.</p>
+          <div class="chips" id="lgChips" role="group" aria-label="Analyse" style="margin-top:12px">
+            <button class="chip" data-lg="anc" aria-pressed="true">Ancêtres</button>
+            <button class="chip" data-lg="nick" aria-pressed="false">Croisements père × père de la mère</button>
+          </div>
+          <div class="selrow" style="margin-top:10px">
+            <select id="lgRace" aria-label="Race des descendants"><option value="Arabe-Barbe">Descendants Arabe-Barbe</option><option value="Barbe">Descendants Barbe</option><option value="">Toutes races</option></select>
+            <select id="lgNiv" aria-label="Génération"><option value="gp">Grands-parents</option><option value="agp">Arrière-grands-parents</option><option value="g4">4e génération (2023-2024)</option></select>
+            <select id="lgSexe" aria-label="Sexe de l'ancêtre"><option value="">Mâles et femelles</option><option value="M">Mâles</option><option value="F">Femelles</option></select>
+            <select id="lgDe" aria-label="Nés à partir de"></select>
+            <select id="lgA" aria-label="Nés jusqu'à"></select>
+            <select id="lgSort" aria-label="Tri"><option value="pod">Tri : descendants sur le podium</option><option value="pct">Tri : % sur le podium (10 en concours minimum)</option><option value="vic">Tri : victoires</option><option value="desc">Tri : nombre de descendants</option></select>
+          </div>
+          <div class="searchrow" style="margin-top:10px"><input type="search" id="lgQ" placeholder="Filtrer par nom…" aria-label="Filtrer par nom"></div>
+        </div>
+        <div class="card" style="padding:0">
+          <div class="count" id="lgCount">—</div>
+          <div class="tbl" style="border:0;border-top:1px solid var(--line);border-radius:0"><table>
+            <thead id="lgHead"></thead><tbody id="lgBody"></tbody>
+          </table></div>
+          <div class="actions" style="padding:0 16px 14px"><button class="btn ghost" id="lgMore" hidden>Afficher plus</button></div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- A VERIFIER -->
+    <section class="view" id="v-verif" hidden>
+      <div class="page"><div class="pwrap">
+        <div class="card">
+          <h2>À vérifier</h2>
+          <p>Points douteux relevés pendant l'import (lecture automatique des captures). Pour corriger un nom, une date ou les parents : « Fiche » puis « Modifier la fiche ». Pour un rang ou une note : « Concours ». Marquez ensuite le point « Corrigé » ou « OK tel quel ».</p>
+          <div class="selrow" style="margin-top:10px">
+            <select id="vStatus" aria-label="Statut"><option value="open">À traiter</option><option value="done">Traités</option><option value="">Tous</option></select>
+            <select id="vType" aria-label="Type"><option value="">Tous types</option><option value="nom">Nom</option><option value="parents">Parents</option><option value="naissance">Date de naissance</option><option value="naisseur">Naisseur</option><option value="manquant">Résultats manquants</option><option value="note">Notes</option><option value="proprietaire">Propriétaire</option><option value="doublon">Doublon</option><option value="coherence">Cohérence</option></select>
+            <select id="vConc" aria-label="Concours"><option value="">Tous concours</option></select>
+          </div>
+          <div id="vSorec"></div>
+          <span class="note" id="vMsg"></span>
+          <div class="vlist" id="vlist"></div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- IMPORT -->
+    <section class="view" id="v-import" hidden>
+      <div class="page"><div class="pwrap">
+        <div class="card">
+          <h2>Ajouter un catalogue ou des résultats</h2>
+          <p>Collez le tableau des engagés (depuis Excel ou un tableur, ou en CSV avec « ; »). La première ligne doit contenir les en-têtes. Colonnes reconnues : <b>N°, Cheval, Né le, Robe, Père, Mère, Propriétaire, Naisseur, Classe, Classement, Note finale, Standard racial, Mouvements</b>. Pour une feuille de résultats (« OUMNIYA MANSOURIA (3) »), le numéro entre parenthèses est lu comme dossard ; collez une classe à la fois en indiquant son code et son libellé. Un cheval déjà présent dans le registre est reconnu par son nom et son année de naissance : son palmarès s'allonge au lieu d'être dupliqué.</p>
+          <div class="grid">
+            <label class="f">Concours existant
+              <select id="iExisting"><option value="">— Nouveau concours —</option></select>
+            </label>
+            <label class="f">Année <input type="number" id="iYear" value="2026" min="2000" max="2100"></label>
+            <label class="f">Race <select id="iRace"><option>Barbe</option><option>Arabe-Barbe</option></select></label>
+            <label class="f">Niveau <select id="iLevel"><option value="regional">Régional</option><option value="finale">Finale régionale</option><option value="national">Championnat national</option></select></label>
+            <label class="f">Haras <input type="text" id="iHaras" list="harasList" placeholder="Bouznika"></label>
+            <label class="f">Nom du concours <input type="text" id="iLabel" placeholder="Région Casablanca Settat 4"></label>
+            <label class="f">Date <input type="date" id="iDate"></label>
+            <label class="f">Classe (code) <input type="text" id="iClass" list="classList" placeholder="ex. 3 ou 1A"></label>
+            <label class="f" style="grid-column:span 2">Libellé de la classe <input type="text" id="iClassLabel" placeholder="ex. Poulinières suitées de 4 à 8 ans"></label>
+          </div>
+          <datalist id="classList"></datalist><datalist id="harasList"><option>Bouznika</option><option>El Jadida</option><option>Marrakech</option><option>Meknès</option><option>Oujda</option><option>Jerada</option></datalist>
+          <textarea id="iData" spellcheck="false" placeholder="N°&#9;Cheval&#9;Né le&#9;Robe&#9;Père&#9;Mère&#9;Propriétaire&#9;Naisseur&#9;Classe&#10;1&#9;SAMRA SAHEL&#9;20/05/2024&#9;BAI&#9;LAAROUS WAKIL&#9;QAMOUNIA&#9;BOUKOUISS ABDELILAH&#9;BOUKOUISS ABDELILAH&#9;1"></textarea>
+          <div class="actions">
+            <button class="btn ghost" id="iCheck">Vérifier</button>
+            <button class="btn" id="iGo" disabled>Enregistrer</button>
+            <span class="note" id="iMsg"></span>
+          </div>
+          <div class="preview" id="iPrev"></div>
+        </div>
+        <div class="card" id="maint" hidden>
+          <h2>Maintenance de la base</h2>
+          <p id="mTxt"></p>
+          <div class="actions"><button class="btn" id="mGo">Regrouper les résultats</button><span class="note" id="mMsg"></span></div>
+        </div>
+        <div class="card">
+          <h2>Mise à jour annuelle</h2>
+          <p>1. Après chaque concours régional, collez le catalogue ici (ou envoyez le PDF à Claude, qui l'importe pour vous). 2. Après le jugement, saisissez les rangs dans l'onglet Concours. 3. Pour le championnat national, créez un concours de niveau « Championnat national » avec les qualifiés, puis saisissez rangs et médailles.</p>
+        </div>
+      </div></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+const CLASSES = {
+  1:{l:"Pouliches de 2 ans",s:"F"},2:{l:"Pouliches de 3 ans",s:"F"},3:{l:"Femelles de 4 à 6 ans",s:"F"},
+  4:{l:"Femelles de 7 à 9 ans",s:"F"},5:{l:"Femelles de 10 à 12 ans",s:"F"},6:{l:"Femelles de 13 ans et plus",s:"F"},
+  7:{l:"Poulains de 2 ans",s:"M"},8:{l:"Poulains de 3 ans",s:"M"},9:{l:"Mâles de 4 à 7 ans",s:"M"},10:{l:"Mâles de 8 ans et plus",s:"M"}
+};
+const classLabel = e => e.classeLabel || CLASSES[e.classe]?.l || "";
+const sexFromLabel = (l,code) => { const n=String(l||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  if(/male|poulain|etalon/.test(n)) return "M"; if(/pouliche|femelle|jument|pouliniere/.test(n)) return "F";
+  return CLASSES[parseInt(code)]?.s || ""; };
+const natCmp = (a,b) => String(a).localeCompare(String(b),"fr",{numeric:true});
+const LEVEL = {regional:"Régional",finale:"Finale régionale",national:"Championnat national"};
+const LEVEL_W = {regional:1,finale:2,national:3};
+const TITRES = ["","Or","Argent","Bronze"];
+const NOW_YEAR = new Date().getFullYear();
+
+const S = {horses:new Map(), entries:new Map(), concours:new Map(), checks:new Map(), editH:false, canWrite:false, db:null,
+  cat:"", sel:null, selC:null, loaded:{h:false,e:false,c:false}, inR:new Set(), groups:new Map(), legacy:new Set(), gCreate:new Map()};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const slug = s => norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const byear = h => h.born ? +h.born.slice(0,4) : null;
+const age = h => byear(h) ? NOW_YEAR - byear(h) : null;
+const fmtDate = iso => iso ? iso.split("-").reverse().join("/") : "—";
+const tc = s => String(s||"").toLowerCase().replace(/(^|[\s'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/(^|[\s'(-])(i{1,3}|iv|vi{0,3}|ix|x)(?=$|[\s'),.-])/gi,(m,a,b)=>a+b.toUpperCase());
+
+function category(h){
+  const a = age(h); if(a==null) return h.sexe==="M"?"etalon":"jument";
+  if(h.sexe==="M") return a>=4?"etalon":"poulain";
+  return a>=4?"jument":"pouliche";
+}
+const CAT_L = {etalon:"Étalon",jument:"Jument",poulain:"Poulain",pouliche:"Pouliche"};
+
+function qualif(e){
+  if(e.rang==null || (+e.year||0)<2025) return null;
+  if(e.niveau==="regional" && e.race==="Arabe-Barbe") return e.rang<=2 ? "Finale" : null;
+  if(e.niveau==="regional" || e.niveau==="finale") return e.rang<=3 ? "National" : null;
+  return null;
+}
+/* Index built once, then updated document by document when changes arrive (no full rebuild) */
+let IDX=null;
+const eSort=(a,b)=>b.year-a.year || LEVEL_W[b.niveau]-LEVEL_W[a.niveau];
+const mPush=(m,k,v)=>{ if(!k) return; let a=m.get(k); if(!a) m.set(k,a=[]); a.push(v); };
+const mDrop=(m,k,id)=>{ if(!k) return; const a=m.get(k); if(!a) return; const i=a.findIndex(x=>x.id===id); if(i>=0) a.splice(i,1); if(!a.length) m.delete(k); };
+function idxAddH(I,h){ const n=norm(h.name), p=norm(h.pere), m=norm(h.mere);
+  mPush(I.byName,n,h); mPush(I.kids,p,h); if(m!==p) mPush(I.kids,m,h);
+  I.hay.set(h.id,norm([h.name,h.pere,h.mere,h.proprietaire,h.naisseur].join(" | "))); }
+function idxDropH(I,h){ const p=norm(h.pere), m=norm(h.mere);
+  mDrop(I.byName,norm(h.name),h.id); mDrop(I.kids,p,h.id); if(m!==p) mDrop(I.kids,m,h.id); I.hay.delete(h.id); }
+function idx(){ if(IDX) return IDX;
+  const I={byH:new Map(), byName:new Map(), kids:new Map(), hay:new Map()};
+  for(const e of S.entries.values()) mPush(I.byH,e.horseId,e);
+  for(const a of I.byH.values()) a.sort(eSort);
+  for(const h of S.horses.values()) idxAddH(I,h);
+  return IDX=I; }
+/* Apply one changed document to the existing index (old = previous version or undefined, cur = new version or undefined if removed) */
+function idxApply(kind,old,cur){ const I=IDX; if(!I) return;
+  if(kind==="horses"){ if(old) idxDropH(I,old); if(cur) idxAddH(I,cur); }
+  else if(kind==="entries"){ if(old) mDrop(I.byH,old.horseId,old.id);
+    if(cur){ mPush(I.byH,cur.horseId,cur); I.byH.get(cur.horseId).sort(eSort); } } }
+const NO_E=[];
+function entriesOf(id){ return idx().byH.get(id)||NO_E; }
+function bestOf(list){
+  let best=null, score=-1;
+  for(const e of list){ if(e.rang==null) continue;
+    const sc = LEVEL_W[e.niveau]*100 - e.rang + (e.titre?50:0);
+    if(sc>score){score=sc;best=e;} }
+  return best;
+}
+function bestScore(list){ const b=bestOf(list); return b? LEVEL_W[b.niveau]*100-b.rang+(b.titre?50:0) : -1; }
+/* SOREC rule: a name is not enough to identify a parent. A parent link is kept only if the
+   candidate has the right sex, is born at least 3 years before the foal, and, for the dam,
+   her own sire matches the foal's "père de la mère" when both are known. */
+function findParent(name,role,child){
+  const n=norm(name); if(!n) return null;
+  /* Explicit link set after a SOREC check (pereId / mereId) wins over every name rule */
+  if(child && child[role+"Id"]){ const p=S.horses.get(child[role+"Id"]); if(p && norm(p.name)===n) return p; }
+  const sx = role==="pere"?"M":role==="mere"?"F":"";
+  let c=(idx().byName.get(n)||NO_E).filter(p=>!child||p.id!==child.id);
+  if(sx) c=c.filter(p=>!p.sexe||p.sexe===sx);
+  if(child){ const cy=byear(child);
+    if(cy) c=c.filter(p=>{ const py=byear(p); return !py||py<=cy-3; });
+    if(role==="mere" && child.pereMere) c=c.filter(p=>!p.pere||norm(p.pere)===norm(child.pereMere));
+    /* Parent race given by the SOREC record (« par X BARBE et Y ARBE ») tells homonyms of different races apart */
+    const pr=child[role+"Race"]; if(pr) c=c.filter(p=>!p.race||p.race===pr);
+    /* A Barbe foal can only have Barbe parents */
+    if(child.race==="Barbe") c=c.filter(p=>!p.race||p.race==="Barbe");
+    /* A Barbe mare is normally covered by a Barbe stallion, so a non-Barbe foal has a non-Barbe dam,
+       unless the SOREC record gives the dam as Barbe (mereRace), as for some older Arabe-Barbe foals */
+    if(role==="mere" && !child.mereRace && child.race && child.race!=="Barbe") c=c.filter(p=>!p.race||p.race!=="Barbe");
+    /* Between homonym dams, drop those that would have been over 25 at foaling (birth year tells homonyms apart) */
+    if(c.length>1 && role==="mere" && cy){ const d=c.filter(p=>{ const py=byear(p); return !py||cy-py<=25; }); if(d.length) c=d; }
+    /* Last resort between homonym dams: the foal's breeder usually owns or bred the dam */
+    if(c.length>1 && role==="mere" && child.naisseur){ const nb=norm(child.naisseur), d=c.filter(p=>norm(p.proprietaire)===nb||norm(p.naisseur)===nb); if(d.length===1) c=d; } }
+  return c.length===1?c[0]:null;
+}
+function offspring(h){ const k=idx().kids.get(norm(h.name))||NO_E;
+  return k.filter(x=>{ const role = norm(x.pere)===norm(h.name) ? "pere" : "mere";
+    const p=findParent(role==="pere"?x.pere:x.mere, role, x); return p && p.id===h.id; }); }
+function findByName(name){ const n=norm(name); if(!n) return null; const m=idx().byName.get(n)||NO_E; return m.length===1?m[0]:null; }
+let RANKED=new Set();
+function indexRanked(){ RANKED=new Set(); for(const e of S.entries.values()) if(e.rang!=null) RANKED.add(e.concoursId+"|"+e.classe); }
+function rankHtml(e){ const r=e.rang; if(r!=null) return `<span class="rank r${r}">${r}${r===1?"er":"e"}</span>`;
+  if(e.rangInconnu) return '<span class="muted" title="Capture des résultats manquante ou illisible">rang non relevé</span>';
+  return RANKED.has(e.concoursId+"|"+e.classe) ? '<span class="muted">non classé</span>' : '<span class="muted">engagé</span>'; }
+const num2 = v => v!=null && v!=="" ? Number(v).toFixed(2).replace(".",",") : '<span class="muted">-</span>';
+function shortRes(e){ return `${LEVEL[e.niveau]} ${e.year} · ${e.rang}${e.rang===1?"er":"e"}${e.titre?` · ${e.titre}`:""}`; }
+
+/* ---------- Chevaux view ---------- */
+/* One shared French collator: much faster than calling localeCompare thousands of times */
+const NCMP=new Intl.Collator("fr").compare;
+function filtered(){
+  const q = norm($("q").value), race=$("fRace").value, haras=$("fHaras").value, yr=$("fYear").value, res=$("fRes").value;
+  const qt = q ? q.split(" ") : [];
+  const prodCount = new Map();
+  if($("sort").value==="prod"){ for(const h of S.horses.values()){ for(const k of [norm(h.pere),norm(h.mere)]) if(k) prodCount.set(k,(prodCount.get(k)||0)+1);} }
+  let out=[];
+  for(const h of S.horses.values()){
+    if(S.cat && category(h)!==S.cat) continue;
+    if(race && h.race!==race) continue;
+    if(q){ const hay = idx().hay.get(h.id)||""; if(!qt.every(t=>hay.includes(t))) continue; }
+    const es = entriesOf(h.id);
+    if(haras && !es.some(e=>e.haras===haras)) continue;
+    if(yr && !es.some(e=>String(e.year)===yr)) continue;
+    if(res==="q" && !es.some(qualif)) continue;
+    if(res==="podium" && !es.some(e=>e.rang && e.rang<=3)) continue;
+    if(res==="national" && !es.some(e=>e.niveau==="national")) continue;
+    out.push({h,es,pc:prodCount.get(norm(h.name))||0});
+  }
+  const s=$("sort").value;
+  out.sort((a,b)=> s==="age" ? (age(b.h)||0)-(age(a.h)||0) || NCMP(a.h.name,b.h.name)
+    : s==="prod" ? b.pc-a.pc || NCMP(a.h.name,b.h.name)
+    : s==="best" ? bestScore(b.es)-bestScore(a.es) || NCMP(a.h.name,b.h.name)
+    : NCMP(a.h.name,b.h.name));
+  return out;
+}
+function renderList(){
+  const rows = filtered();
+  $("count").textContent = `${rows.length} cheva${rows.length>1?"ux":"l"} sur ${S.horses.size}`;
+  $("countHint").textContent = $("sort").value==="prod" ? "produits au registre" : "";
+  const L=$("list");
+  if(!S.horses.size){ L.innerHTML = `<div class="empty"><h2>Registre vide</h2>Les chevaux apparaîtront ici dès qu'un catalogue aura été ajouté dans l'onglet « Ajouter une année ».</div>`; return; }
+  const cta=sorecCta();
+  if(!rows.length){ L.innerHTML = cta+`<div class="empty">Aucun cheval ne correspond. Essayez un autre nom ou retirez un filtre.</div>`; return; }
+  const lim=S.listLimit||100;
+  L.innerHTML = cta+rows.slice(0,lim).map(({h,es,pc})=>{
+    const c=category(h), b=bestOf(es), q=es.some(qualif), a=age(h);
+    return `<button class="row" role="listitem" data-id="${esc(h.id)}" aria-current="${S.sel===h.id}">
+      <span class="nm">${esc(h.name)}</span>
+      <span class="right">${q?'<span class="pill q">Qualifié</span>':''}<span class="pill ${c}">${CAT_L[c]}${a!=null?` · ${a} ans`:""}</span></span>
+      <span class="sub">${esc(tc(h.pere)||"-")} × ${esc(tc(h.mere)||"-")} · ${esc(tc(h.proprietaire))}${b?` · <b>${esc(shortRes(b))}</b>`:""}${$("sort").value==="prod"?` · ${pc} produit${pc>1?"s":""}`:""}</span>
+    </button>`;}).join("") + (rows.length>lim?`<div class="actions" style="padding:10px 16px 16px"><button class="btn ghost" id="listMore">Afficher plus (${rows.length-lim} restants)</button></div>`:"");
+}
+/* A new search or filter starts again from the first 100 lines */
+function renderListFresh(){ S.listLimit=100; renderList(); }
+function horseLink(name,role,child){
+  const h=findParent(name,role,child);
+  return h ? `<button class="link" data-go="${esc(h.id)}">${esc(tc(name))}</button>` : esc(tc(name)||"-");
+}
+function renderDetail(){
+  const D=$("detail"), h=S.horses.get(S.sel);
+  if(SORE.vue && !h){ D.hidden=false; D.innerHTML=sorecPanel(); return; }
+  if(!h){ D.innerHTML = `<div class="empty"><h2>Fiche cheval</h2>Choisissez un cheval dans la liste pour voir sa fiche, son palmarès année par année et ses produits présentés en concours.</div>`; if(matchMedia("(max-width:820px)").matches) D.hidden=true; return; }
+  D.hidden=false;
+  const es=entriesOf(h.id), c=category(h), kids=offspring(h), a=age(h);
+  const years=[...new Set(es.map(e=>e.year))].sort((x,y)=>y-x);
+  const strip = years.map(y=>{ const ye=es.filter(e=>e.year===y); const top=ye.sort((p,q)=>LEVEL_W[q.niveau]-LEVEL_W[p.niveau])[0];
+    return `<div class="yr"><b>${y}</b><span>${LEVEL[top.niveau]}</span><span>${top.rang==null?(top.rangInconnu?"rang non relevé":RANKED.has(top.concoursId+"|"+top.classe)?"non classé":"engagé"):`${top.rang}${top.rang===1?"er":"e"} · classe ${esc(top.classe)}`}${top.titre?` · ${top.titre}`:""}</span></div>`;}).join("");
+  const palm = es.map(e=>{ const C=S.concours.get(e.concoursId)||{}; const ql=qualif(e);
+    return `<tr><td class="num">${e.year}</td><td><span class="lvl ${e.niveau}">${LEVEL[e.niveau]}</span><br>${esc(C.label||e.haras)}<span class="om muted">${esc(e.haras)}</span></td><td class="hm">${esc(e.haras)}</td>
+      <td>${esc(e.classe)} · ${esc(classLabel(e))}</td><td class="num hm">${esc(e.dossard??"")}</td><td class="num">${rankHtml(e)}</td>
+      <td class="num">${num2(e.note)}</td><td class="num hm">${num2(e.standard??e.impression)}</td><td class="num hm">${num2(e.mouvement)}</td>
+      <td>${e.titre?`<span class="medal" style="background:var(--${e.titre==="Or"?"or":e.titre==="Argent"?"argent":"bronze"})"></span> ${e.titre}`:ql?`<span class="pill q">→ ${ql}</span>`:""}</td></tr>`;}).join("");
+  const kidsRows = kids.sort((x,y)=>(y.born||"").localeCompare(x.born||"")).map(k=>{ const b=bestOf(entriesOf(k.id));
+    return `<tr><td><button class="link" data-go="${esc(k.id)}">${esc(k.name)}</button></td><td class="hm">${CAT_L[category(k)]}</td><td class="num">${byear(k)||"—"}</td>
+      <td>${esc(tc(norm(k.pere)===norm(h.name)?k.mere:k.pere)||"-")}</td><td>${b?esc(shortRes(b)):'<span class="muted">pas encore classé</span>'}</td></tr>`;}).join("");
+  const podiums = kids.filter(k=>entriesOf(k.id).some(e=>e.rang&&e.rang<=3)).length;
+  D.innerHTML = `<div class="dwrap">
+    <button class="btn ghost back" id="back">← Liste</button>
+    <div class="dhead"><h2>${esc(h.name)}</h2><span class="pill ${c}">${CAT_L[c]}</span><span class="pill">${esc(h.race)}</span>${S.canWrite&&!S.editH?'<button class="btn ghost" id="editBtn" style="margin-left:auto;padding:4px 10px">Modifier la fiche</button>':""}${S.canWrite&&SORE.dispo&&!S.editH?`<button class="btn ghost" id="sorecMaj" style="padding:4px 10px"${SORE.busy?" disabled":""}>${h.produitsSorec?"Actualiser depuis la SOREC":"Produits SOREC"}</button>`:""}</div>
+    ${S.editH?editForm(h):""}
+    <dl class="facts">
+      <div><dt>Né le</dt><dd>${fmtDate(h.born)}${a!=null?` · ${a} ans`:""}</dd></div>
+      <div><dt>Robe</dt><dd>${esc(tc(h.robe)||"—")}</dd></div>
+      <div><dt>Père</dt><dd>${horseLink(h.pere,"pere",h)}</dd></div>
+      <div><dt>Mère</dt><dd>${horseLink(h.mere,"mere",h)}${h.pereMere?` <span class="muted">par ${esc(tc(h.pereMere))}</span>`:""}</dd></div>
+      ${h.sangArabe!=null?`<div><dt>% sang arabe</dt><dd>${esc(String(h.sangArabe).replace(".",","))} %</dd></div>`:""}
+      <div><dt>Propriétaire</dt><dd>${esc(tc(h.proprietaire)||"—")}</dd></div>
+      <div><dt>Naisseur</dt><dd>${esc(tc(h.naisseur)||"—")}</dd></div>
+    </dl>
+    ${strip?`<div class="strip">${strip}</div>`:""}
+    <h3 class="sec">Palmarès <small>${es.length} participation${es.length>1?"s":""}</small></h3>
+    ${es.length?`<div class="tbl"><table><thead><tr><th class="num">Année</th><th>Concours</th><th class="hm">Haras</th><th>Classe</th><th class="num hm">Dossard</th><th class="num">Rang</th><th class="num">Note<span class="hm"> finale</span></th><th class="num hm" title="Standard racial (Barbe) ou Impression générale (Arabe-Barbe)">Std / Imp.</th><th class="num hm">Mouv.</th><th></th></tr></thead><tbody>${palm}</tbody></table></div>`:'<p class="muted">Aucune participation enregistrée.</p>'}
+    ${sorecDeclHtml(h)}${sorecProduitsHtml(h)}
+    <h3 class="sec">Produits au registre <small>${kids.length} produit${kids.length>1?"s":""}${kids.length?` · ${podiums} sur podium`:""}</small></h3>
+    ${kids.length?`<div class="tbl"><table><thead><tr><th>Produit</th><th class="hm">Catégorie</th><th class="num">Né en</th><th>${h.sexe==="M"?"Mère":"Père"}</th><th>Meilleur résultat</th></tr></thead><tbody>${kidsRows}</tbody></table></div>`:'<p class="muted">Aucun produit de ce cheval n\'a encore été présenté dans un concours enregistré.</p>'}
+  </div>`;
+  D.scrollTop=0;
+}
+function editForm(h){
+  const F=[["name","Nom"],["born","Né le (AAAA-MM-JJ)"],["sexe","Sexe (M/F)"],["robe","Robe"],["pere","Père"],["mere","Mère"],["pereMere","Père de la mère"],["sangArabe","% sang arabe"],["proprietaire","Propriétaire"],["naisseur","Naisseur"]];
+  return `<form id="editH" class="card" style="margin:10px 0"><div class="editf">${F.map(([k,l])=>`<label class="f">${l}<input type="text" name="${k}" value="${esc(h[k]??"")}"></label>`).join("")}</div>
+    <div style="display:flex;gap:8px;align-items:center"><button class="btn" type="submit">Enregistrer</button><button class="btn ghost" type="button" id="editCancel">Annuler</button><span class="note" id="editMsg">Le nom reste lié au même cheval (l'identifiant ne change pas).</span></div></form>`;
+}
+function select(id){
+  S.editH=false; S.sel=id; if(id) SORE.vue=false; renderDetail();
+  for(const r of $("list").querySelectorAll(".row")) r.setAttribute("aria-current", r.dataset.id===id);
+  try{localStorage.setItem("reg.sel",id)}catch(e){}
+}
+$("list").addEventListener("click",e=>{ const sf=e.target.closest("#sorecFind"); if(sf){ sorecLancer($("q").value.trim().toUpperCase(),null); return; }
+  if(e.target.closest("#listMore")){ S.listLimit=(S.listLimit||100)+100; const L=$("list"), y=L.scrollTop; renderList(); L.scrollTop=y; return; }
+  const r=e.target.closest(".row"); if(r) select(r.dataset.id);});
+$("detail").addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){ select(g.dataset.go); renderList(); return; }
+  if(e.target.closest("#back")){ S.sel=null; if(!SORE.busy) SORE.vue=false; $("detail").hidden=true; renderList(); }
+  if(e.target.closest("#editBtn")){ S.editH=true; renderDetail(); }
+  if(e.target.closest("#editCancel")){ S.editH=false; renderDetail(); }
+  if(e.target.closest("#sorecMaj")){ const h=S.horses.get(S.sel); if(h) sorecLancer(h.name,h.id); }
+  const sc=e.target.closest("[data-sorec-creer]"); if(sc) sorecCreer(+sc.dataset.sorecCreer);
+  if(e.target.closest("#sorecFermer")){ SORE.vue=false; renderDetail(); }
+});
+$("detail").addEventListener("submit",async e=>{
+  if(e.target.id!=="editH") return; e.preventDefault();
+  const fd=new FormData(e.target), upd={};
+  for(const [k,v] of fd.entries()){ let x=String(v).trim(); if(k!=="born"&&k!=="sexe") x=x.toUpperCase(); if(k==="sangArabe"){ upd[k]= x===""?null:(isNaN(parseFloat(x.replace(",",".")))?null:parseFloat(x.replace(",","."))); continue; } if(k==="sexe") x=x.toUpperCase().slice(0,1);
+    if(k==="born"&&x&&!/^\d{4}(-\d{2}-\d{2})?$/.test(x)){ x=toIso(x); }
+    upd[k]= x===""? null : x; }
+  if(!upd.name){ $("editMsg").textContent="Le nom est obligatoire."; return; }
+  try{ await S.db.collection("horses").doc(S.sel).update(upd); S.editH=false; renderDetail(); }
+  catch(err){ $("editMsg").textContent="Échec : "+(err?.message||err?.code||"erreur"); }
+});
+$("catChips").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b) return; S.cat=b.dataset.cat;
+  for(const c of $("catChips").children) c.setAttribute("aria-pressed", c===b); renderListFresh();});
+let qT=0;
+for(const id of ["q","fRace","fHaras","fYear","fRes","sort"]) $(id).addEventListener(id==="q"?"input":"change", id==="q" ? ()=>{clearTimeout(qT); qT=setTimeout(renderListFresh,150);} : renderListFresh);
+
+function fillFilterOptions(){
+  const ha=new Set(), yrs=new Set();
+  for(const e of S.entries.values()){ if(e.haras) ha.add(e.haras); yrs.add(e.year); }
+  const keep=(el,vals,label)=>{const v=el.value; el.innerHTML=`<option value="">${label}</option>`+[...vals].map(x=>`<option${String(x)===v?" selected":""}>${esc(x)}</option>`).join("");};
+  keep($("fHaras"),[...ha].sort(),"Tous haras");
+  keep($("fYear"),[...yrs].sort((a,b)=>b-a),"Toutes années");
+}
+
+/* ---------- Concours view ---------- */
+function renderConcoursList(){
+  const cs=[...S.concours.values()].sort((a,b)=>b.year-a.year || (b.dateDebut||"").localeCompare(a.dateDebut||""));
+  const counts=new Map(), rk=new Map(); for(const e of S.entries.values()){ counts.set(e.concoursId,(counts.get(e.concoursId)||0)+1); if(e.rang!=null) rk.set(e.concoursId,(rk.get(e.concoursId)||0)+1); }
+  const item=c=>{ const n=counts.get(c.id)||0, ranked=rk.get(c.id)||0;
+    return `<button class="citem" data-c="${esc(c.id)}" aria-current="${S.selC===c.id}"><span class="y">${c.dateDebut?esc(c.dateDebut.slice(8,10)+"/"+c.dateDebut.slice(5,7)):c.year}</span>
+      <span><span class="t">${c.niveau==="regional"?esc(c.haras):esc(c.label)}</span><br><span class="s">${c.niveau==="regional"?esc(c.label):`${LEVEL[c.niveau]} · ${esc(c.haras)}`}${c.dateDebut?` · ${fmtDate(c.dateDebut)}${c.dateFin&&c.dateFin!==c.dateDebut?` au ${fmtDate(c.dateFin)}`:""}`:""}</span></span>
+      <span class="s">${n} engagés<br>${ranked?`${ranked} classés`:"résultats à saisir"}</span></button>`; };
+  const RACE_ORD=r=>r==="Barbe"?0:r==="Arabe-Barbe"?1:2;
+  const years=[...new Set(cs.map(c=>c.year))].sort((a,b)=>b-a);
+  if(!S.openY){ S.openY=new Set(); }
+  if(S.selC){ const sc=S.concours.get(S.selC); if(sc && !S.closedY?.has(sc.year)) S.openY.add(sc.year); }
+  const isReg=c=>c.niveau==="regional"||c.niveau==="finale";
+  $("clist").innerHTML = cs.length ? years.map(y=>{
+    const yc=cs.filter(c=>c.year===y), open=S.openY.has(y), races=[...new Set(yc.map(c=>c.race))].sort((a,b)=>RACE_ORD(a)-RACE_ORD(b)||String(a).localeCompare(b));
+    const raceSum=races.map(r=>`${esc(r||"?")} ${yc.filter(c=>c.race===r).length}`).join(" · ");
+    const head=`<button class="cyh" data-y="${y}" aria-expanded="${open}"><span class="chev" aria-hidden="true">›</span><span class="yy">${y}</span><small>${yc.length} concours · ${raceSum}</small></button>`;
+    if(!open) return `<div class="cyear">${head}</div>`;
+    return `<div class="cyear open">${head}${races.map(r=>{
+      const rc=yc.filter(c=>c.race===r).sort((a,b)=>(a.dateDebut||"").localeCompare(b.dateDebut||"")||String(a.haras).localeCompare(b.haras));
+      const groups=[["Concours régionaux",rc.filter(isReg)],["Concours nationaux",rc.filter(c=>!isReg(c)).sort((a,b)=>LEVEL_W[a.niveau]-LEVEL_W[b.niveau]||(a.dateDebut||"").localeCompare(b.dateDebut||""))]].filter(g=>g[1].length);
+      return `<div class="crace"><div class="crh">${esc(r||"Race non précisée")} <span class="muted">· ${rc.length}</span></div>${groups.map(([t,g])=>`<div class="clev"><div class="clh">${t} <span class="muted">· ${g.length}</span></div><div class="clist">${g.map(item).join("")}</div></div>`).join("")}</div>`;}).join("")}</div>`;}).join("")
+    : '<p class="muted">Aucun concours enregistré pour l\'instant.</p>';
+  const ex=$("iExisting"), v=ex.value;
+  ex.innerHTML='<option value="">— Nouveau concours —</option>'+cs.map(c=>`<option value="${esc(c.id)}"${c.id===v?" selected":""}>${c.year} · ${esc(c.label)}</option>`).join("");
+}
+$("clist").addEventListener("click",e=>{const yh=e.target.closest(".cyh"); if(yh){ const y=+yh.dataset.y; S.closedY=S.closedY||new Set(); if(S.openY.has(y)){S.openY.delete(y);S.closedY.add(y);} else {S.openY.add(y);S.closedY.delete(y);} renderConcoursList(); return; }
+  const b=e.target.closest(".citem"); if(!b) return; S.selC=b.dataset.c; renderConcoursList(); renderConcoursDetail();});
+function renderConcoursDetail(){
+  const C=S.concours.get(S.selC), box=$("cdetail");
+  if(!C){ box.innerHTML=""; return; }
+  const es=[...S.entries.values()].filter(e=>e.concoursId===C.id);
+  const byClass=new Map(); for(const e of es){ if(!byClass.has(e.classe)) byClass.set(e.classe,[]); byClass.get(e.classe).push(e); }
+  const isNat=C.niveau==="national";
+  const qualTxt = C.format ? esc(C.format)+"." : C.niveau==="national" ? "" : C.race==="Arabe-Barbe"&&C.niveau==="regional" ? "Les 2 premiers de chaque classe passent en finale régionale." : "Les 3 premiers de chaque classe passent au championnat national.";
+  const sections=[...byClass.keys()].sort(natCmp).map(k=>{
+    const list=byClass.get(k).sort((a,b)=>(a.rang??999)-(b.rang??999) || (+a.dossard||0)-(+b.dossard||0));
+    const rows=list.map(e=>{ const h=S.horses.get(e.horseId)||{}; const ql=qualif(e);
+      return `<tr><td class="num">${esc(e.dossard??"")}</td><td><button class="link" data-horse="${esc(e.horseId)}">${esc(h.name||e.horseId)}</button><br><span class="muted">${esc(tc(h.pere)||"-")} × ${esc(tc(h.mere)||"-")}</span><span class="om">${esc(tc(e.proprietaire||h.proprietaire))}</span></td><td class="hm">${esc(tc(e.proprietaire||h.proprietaire))}</td>
+      <td class="num">${S.canWrite?`<input class="rankin" type="number" min="1" max="99" id="r-${esc(e.id)}" data-e="${esc(e.id)}" data-f="rang" value="${e.rang??""}" aria-label="Rang" placeholder="nc">`:rankHtml(e)}</td>
+      ${["note",C.race==="Arabe-Barbe"?"impression":"standard","mouvement"].map(f=>`<td class="num${f==="note"||S.canWrite?"":" hm"}">${S.canWrite?`<input class="notein" type="number" step="0.25" min="0" max="200" id="${f[0]}-${esc(e.id)}" data-e="${esc(e.id)}" data-f="${f}" value="${e[f]??""}" placeholder="-" aria-label="${f}">`:num2(e[f])}</td>`).join("")}
+      ${isNat?`<td>${S.canWrite?`<select id="t-${esc(e.id)}" data-e="${esc(e.id)}" data-f="titre" aria-label="Médaille">${TITRES.map(t=>`<option${t===(e.titre||"")?" selected":""} value="${t}">${t||"—"}</option>`).join("")}</select>`:esc(e.titre||"")}</td>`:`<td>${ql?`<span class="pill q">→ ${ql}</span>`:""}</td>`}</tr>`;}).join("");
+    const nr=list.filter(e=>e.rang!=null).length;
+    return `<h3 class="sec">Classe ${esc(k)} <small>${esc(classLabel(list[0]))} · ${list.length} engagés${nr?` · ${nr} classés`:""}</small></h3>
+      <div class="tbl"><table><thead><tr><th class="num">N°</th><th>Cheval</th><th class="hm">Propriétaire</th><th class="num">Rang</th><th class="num">Note<span class="hm"> finale</span></th><th class="num${S.canWrite?"":" hm"}">${C.race==="Arabe-Barbe"?"Impression gén.":"Std racial"}</th><th class="num${S.canWrite?"":" hm"}">Mouv.</th><th>${isNat?"Championnat":"<span class=\"hm\">Qualification</span>"}</th></tr></thead><tbody>${rows}</tbody></table></div>`;}).join("");
+  box.innerHTML=`<div class="card"><h2>${esc(C.label)} · ${C.year}</h2><p>${esc(C.race)} · ${LEVEL[C.niveau]} · Haras de ${esc(C.haras)}${C.dateDebut?` · ${fmtDate(C.dateDebut)}${C.dateFin&&C.dateFin!==C.dateDebut?` au ${fmtDate(C.dateFin)}`:""}`:""}. ${qualTxt}</p>
+    ${S.canWrite?'<p class="note">Saisissez rang et notes : chaque valeur est enregistrée dès que vous quittez la case. Un cheval sans rang dans une classe déjà jugée apparaît « non classé ».</p>':'<p class="ro">Lecture seule : vous pouvez consulter les résultats, pas les modifier.</p>'}
+    <span class="note" id="cMsg"></span>${sections||'<p class="muted">Aucun engagé.</p>'}</div>`;
+}
+$("cdetail").addEventListener("change",async e=>{
+  const el=e.target.closest("[data-e]"); if(!el||!S.db) return;
+  const f=el.dataset.f; let v=el.value;
+  if(f==="rang") v = v===""?null:Math.max(1,Math.round(+v));
+  else if(f!=="titre") v = v===""?null:+v;
+  try{ await entUpdate(el.dataset.e,{[f]:v}); $("cMsg").textContent="Enregistré."; }
+  catch(err){ $("cMsg").textContent="Échec de l'enregistrement : "+(err?.message||err?.code||"erreur")+". Vérifiez vos droits sur ce registre."; $("cMsg").className="note err"; }
+});
+$("cdetail").addEventListener("click",e=>{const b=e.target.closest("[data-horse]"); if(!b) return; setView("chevaux"); select(b.dataset.horse); renderList();});
+
+/* ---------- Import ---------- */
+$("classList").innerHTML = Object.entries(CLASSES).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join("");
+$("iClass").addEventListener("change",()=>{ const c=CLASSES[$("iClass").value]; if(c && !$("iClassLabel").value) $("iClassLabel").value=c.l; });
+$("iExisting").addEventListener("change",()=>{ const C=S.concours.get($("iExisting").value);
+  for(const id of ["iYear","iRace","iLevel","iHaras","iLabel","iDate"]) $(id).disabled=!!C;
+  if(C){ $("iYear").value=C.year; $("iRace").value=C.race; $("iLevel").value=C.niveau; $("iHaras").value=C.haras; $("iLabel").value=C.label; $("iDate").value=C.dateDebut||""; }
+  $("iGo").disabled=true; });
+const HMAP = [["dossard",/^(n°|no|n|num|numero|dossard)$/],["cheval",/^(cheval|nom|nom du cheval)$/],["ne",/^(ne le|ne|naissance|date de naissance)$/],["robe",/^robe/],["pere",/^pere$/],["mere",/^mere$/],["proprietaire",/^proprietaire/],["naisseur",/^naisseur/],["classe",/^(classe|cl)$/],["rang",/^(rang|classement|place)$/],["note",/^(note|note finale|score|total)$/],["standard",/^standard/],["mouvement",/^mouvement/],["classeLabel",/^(libelle|libelle classe|categorie)$/],["titre",/^(titre|medaille)$/]];
+function parsePaste(txt){
+  const lines=txt.split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<2) return {err:"Collez au moins une ligne d'en-têtes et une ligne de données."};
+  const d = lines[0].includes("\t")?"\t":lines[0].includes(";")?";":",";
+  const split=l=>l.split(d).map(s=>s.trim().replace(/^"|"$/g,""));
+  const head=split(lines[0]).map(h=>{const n=norm(h); const m=HMAP.find(([,r])=>r.test(n)); return m?m[0]:null;});
+  if(!head.includes("cheval")) return {err:"La colonne « Cheval » est introuvable dans la première ligne."};
+  const rows=lines.slice(1).map(l=>{const c=split(l), o={}; head.forEach((k,i)=>{ if(k) o[k]=c[i]||""; }); return o;}).filter(o=>o.cheval);
+  return {rows};
+}
+function toIso(s){ const m=String(s||"").match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/); if(m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`; const y=String(s||"").match(/^(\d{4})/); return y?`${y[1]}-01-01`:""; }
+let PLAN=null;
+$("iCheck").addEventListener("click",()=>{
+  PLAN=null; $("iGo").disabled=true; const msg=$("iMsg"); msg.className="note";
+  const p=parsePaste($("iData").value); if(p.err){ msg.textContent=p.err; msg.className="note err"; $("iPrev").innerHTML=""; return; }
+  const existing=S.concours.get($("iExisting").value);
+  const C = existing || {year:+$("iYear").value, race:$("iRace").value, niveau:$("iLevel").value, haras:$("iHaras").value.trim(), label:$("iLabel").value.trim(), dateDebut:$("iDate").value||""};
+  if(!C.haras||!C.label||!C.year){ msg.textContent="Indiquez l'année, le haras et le nom du concours."; msg.className="note err"; return; }
+  C.id = C.id || slug(`${C.year} ${C.race} ${C.niveau} ${C.haras} ${C.label}`);
+  const defC=$("iClass").value.trim().toUpperCase(), defL=$("iClassLabel").value.trim(), problems=[], ops=[]; let nNew=0,nKnown=0,nUpd=0;
+  const numv = v => v==null||v==="" ? null : +String(v).replace(",",".");
+  p.rows.forEach((r,i)=>{
+    let name=r.cheval.trim(), dos=r.dossard||"";
+    const pm=name.match(/^(.*?)\s*\(\s*(\w+)\s*\)\s*$/); if(pm){ name=pm[1]; if(!dos) dos=pm[2]; }
+    const cl=String(r.classe||defC).trim().toUpperCase(); if(!cl){ problems.push(`ligne ${i+2} (${name}) : classe manquante`); return; }
+    const lab = r.classeLabel || defL || (C.year>=2026 ? CLASSES[cl]?.l : "") || "";
+    const iso=toIso(r.ne);
+    let h = (iso && S.horses.get(slug(name)+"-"+iso.slice(0,4))) || findByName(name);
+    const hid = h ? h.id : slug(name)+(iso?"-"+iso.slice(0,4):"");
+    const prevE = [...S.entries.values()].find(e=>e.concoursId===C.id && e.horseId===hid);
+    if(prevE) nUpd++; else if(h) nKnown++; else nNew++;
+    const sexe = sexFromLabel(lab,cl);
+    const horse = {name:name.toUpperCase()}; if(!h){ horse.sexe=sexe; horse.race=C.race; }
+    if(iso) horse.born=iso; for(const k of ["robe","pere","mere","proprietaire","naisseur"]) if(r[k]) horse[k]=r[k].toUpperCase().trim();
+    if(!dos) dos = prevE?.dossard || "";
+    const entry = {horseId:hid, concoursId:C.id, year:C.year, race:C.race, niveau:C.niveau, haras:C.haras, classe:cl, classeLabel:lab, dossard:dos, proprietaire:horse.proprietaire||h?.proprietaire||""};
+    for(const k of ["rang","note","standard","mouvement"]){ const v=numv(r[k]); if(v!=null && !isNaN(v)) entry[k]=k==="rang"?Math.round(v):v; }
+    if(r.titre) entry.titre=tc(r.titre);
+    ops.push({hid, horse, isNew:!h, eid: prevE ? prevE.id : `${C.id}__${slug(dos||name)}`, entry});
+  });
+  PLAN={C,ops};
+  msg.textContent = `${ops.length} lignes prêtes : ${nNew} nouveaux chevaux, ${nKnown} déjà au registre, ${nUpd} engagements mis à jour.${problems.length?` ${problems.length} ligne(s) ignorée(s).`:""}`;
+  $("iPrev").innerHTML = (problems.length?`<p class="note err">${problems.map(esc).join("<br>")}</p>`:"") +
+    `<div class="tbl"><table><thead><tr><th class="num">N°</th><th>Cheval</th><th>Né</th><th>Classe</th><th class="num">Rang</th><th class="num">Note</th><th></th></tr></thead><tbody>${ops.slice(0,12).map(o=>`<tr><td class="num">${esc(o.entry.dossard)}</td><td>${esc(o.horse.name)}</td><td>${fmtDate(o.horse.born)}</td><td>${esc(o.entry.classe)}</td><td class="num">${o.entry.rang??""}</td><td class="num">${o.entry.note??""}</td><td>${o.isNew?'<span class="pill">Nouveau</span>':'<span class="pill q">Connu</span>'}</td></tr>`).join("")}</tbody></table></div>${ops.length>12?`<p class="muted">… et ${ops.length-12} autres.</p>`:""}`;
+  $("iGo").disabled = !ops.length || !S.canWrite;
+  if(!S.canWrite) msg.textContent += " Vous n'avez pas les droits d'écriture sur ce registre.";
+});
+$("iGo").addEventListener("click",async()=>{
+  if(!PLAN||!S.db) return; const {C,ops}=PLAN; $("iGo").disabled=true; const msg=$("iMsg");
+  try{
+    const {id,...cdata}=C; await S.db.collection("concours").doc(C.id).set(cdata);
+    let done=0; const q=[...ops];
+    const worker=async()=>{ while(q.length){ const o=q.shift();
+      const ref=S.db.collection("horses").doc(o.hid);
+      if(o.isNew) await ref.set(o.horse); else { const {name,...rest}=o.horse; if(Object.keys(rest).length) await ref.update(rest); }
+      done++; msg.textContent=`Enregistrement des fiches… ${done}/${ops.length}`; } };
+    await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+    /* Résultats : un seul document par concours et par journée (collection « resultats ») */
+    const byG=new Map();
+    for(const o of ops){ const prev=S.entries.get(o.eid); const e={...o.entry};
+      if(prev){ for(const k of ["rang","note","standard","mouvement","titre","dossard","classeLabel"]) if((e[k]==null||e[k]==="")&&prev[k]!=null) e[k]=prev[k]; const {id,_g,...p}=prev; Object.assign(e,{...p,...e}); }
+      const g=GID(e); if(!byG.has(g)) byG.set(g,{}); byG.get(g)[o.eid]=e; }
+    let ng=0; for(const [g,es] of byG){ await groupWrite(g,es); ng++; msg.textContent=`Enregistrement des résultats… ${ng}/${byG.size} groupe(s)`; }
+    msg.textContent=`${ops.length} engagements enregistrés dans « ${C.label} ».`; PLAN=null; $("iData").value=""; $("iPrev").innerHTML="";
+  }catch(err){ msg.textContent="L'enregistrement s'est arrêté : "+(err?.message||err?.code||"erreur")+". Relancez « Vérifier » puis « Enregistrer » : les lignes déjà écrites seront simplement mises à jour."; msg.className="note err"; }
+});
+
+/* ---------- À vérifier ---------- */
+const VTYPE={nom:"Nom",parents:"Parents",naissance:"Date de naissance",naisseur:"Naisseur",manquant:"Résultats manquants",note:"Notes",proprietaire:"Propriétaire",doublon:"Doublon",coherence:"Cohérence"};
+const AUDIT_L={"audit-1":"Audit 02/11 · priorité haute","audit-2":"Audit 02/11 · à vérifier","audit-3":"Audit 02/11 · mineur","sorec-barbe":"SOREC · mères Barbe à compléter","sorec-arabe-barbe":"SOREC · mères Arabe-Barbe à compléter"};
+function renderVerif(){
+  const all=[...S.checks.values()], open=all.filter(c=>c.status==="open").length;
+  const b=$("vBadge"); b.hidden=!open; b.textContent=open;
+  const cs=$("vConc"), cv=cs.value, ids=[...new Set(all.map(c=>c.concoursId))];
+  cs.innerHTML='<option value="">Tous concours</option>'+ids.map(id=>{const C=S.concours.get(id); return `<option value="${esc(id)}"${id===cv?" selected":""}>${esc(C?`${C.year} · ${C.label} · ${C.haras}`:(AUDIT_L[id]||id))}</option>`;}).join("");
+  const st=$("vStatus").value, ty=$("vType").value;
+  const list=all.filter(c=>(!st||(st==="open"?c.status==="open":c.status!=="open"))&&(!ty||c.type===ty)&&(!cs.value||c.concoursId===cs.value))
+    .sort((a,b)=>a.concoursId.localeCompare(b.concoursId)||natCmp(a.classe,b.classe)||(+a.dossard||0)-(+b.dossard||0)||String(a.id).localeCompare(String(b.id)));
+  $("vlist").innerHTML = list.length ? list.map(c=>{ const C=S.concours.get(c.concoursId)||{}; const h=S.horses.get(c.horseId);
+    return `<div class="vitem${c.status!=="open"?" done":""}"><div class="vh"><span class="pill">${esc(VTYPE[c.type]||c.type)}</span>${AUDIT_L[c.concoursId]?`<b>${esc(AUDIT_L[c.concoursId])}</b>`:`<b>${esc(C.haras||"")} ${esc(C.year||"")}</b>`}<span>${C.niveau?LEVEL[C.niveau]:""}</span>${c.classe&&c.classe!=="*"?`<span>· classe ${esc(c.classe)}</span>`:""}${c.dossard?`<span>· n° ${esc(c.dossard)}</span>`:""}${h?`<span>· <b>${esc(h.name)}</b></span>`:""}${c.status!=="open"?`<span class="pill q">${c.status==="fixed"?"Corrigé":"OK tel quel"}</span>`:""}</div>
+      <div>${esc(c.message)}</div>${c.valeur?`<div class="vv">${esc(c.valeur)}</div>`:""}
+      <div class="va">${h?`<button class="btn ghost" data-vh="${esc(h.id)}">Fiche</button>`:""}${C.id?`<button class="btn ghost" data-vc="${esc(C.id)}">Concours</button>`:(c.concoursOrigine&&S.concours.has(c.concoursOrigine)?`<button class="btn ghost" data-vc="${esc(c.concoursOrigine)}">Concours</button>`:"")}
+      ${S.canWrite?(c.status==="open"?`<button class="btn" data-vs="fixed" data-k="${esc(c.id)}">Corrigé</button><button class="btn ghost" data-vs="ok" data-k="${esc(c.id)}">OK tel quel</button>`:`<button class="btn ghost" data-vs="open" data-k="${esc(c.id)}">Rouvrir</button>`):""}</div></div>`;}).join("")
+    : '<p class="muted">Rien à afficher pour ce filtre.</p>';
+  if(!AUTO.run) autoRender();
+}
+for(const id of ["vStatus","vType","vConc"]) $(id).addEventListener("change",renderVerif);
+$("vlist").addEventListener("click",async e=>{
+  const h=e.target.closest("[data-vh]"); if(h){ setView("chevaux"); select(h.dataset.vh); renderList(); return; }
+  const c=e.target.closest("[data-vc]"); if(c){ setView("concours"); S.selC=c.dataset.vc; renderConcoursList(); renderConcoursDetail(); return; }
+  const s=e.target.closest("[data-vs]"); if(s&&S.db){ try{ await S.db.collection("checks").doc(s.dataset.k).update({status:s.dataset.vs}); }catch(err){ $("vMsg").textContent="Échec : "+(err?.message||err?.code||"erreur"); } }
+});
+
+/* ---------- Statistiques ---------- */
+const ST={cs:null,kind:"pere",limit:50,open:null};
+const ST_HEAD={pere:"Étalon (père)",mere:"Jument (mère)",naisseur:"Naisseur",proprietaire:"Propriétaire",np:"Naisseur-propriétaire"};
+const ST_UNIT={pere:["étalon","étalons"],mere:["jument","juments"],naisseur:["naisseur","naisseurs"],proprietaire:["propriétaire","propriétaires"],np:["naisseur-propriétaire","naisseurs-propriétaires"]};
+/* Tri par colonne : clic sur un en-tête (▲ croissant / ▼ décroissant) ; le menu « Tri » annule ce tri */
+function colVal(r,c){switch(c){case'name':return r.name;case'm1':return r.m[1];case'm2':return r.m[2];case'm3':return r.m[3];case'm4':return r.m[4];case'tot':return r.tot;case'np':return r.np;case'npart':return r.npart;case'pct':return r.pct;case'decl':return r.d&&r.d.n?r.d.n:null;case'dpct':return r.d&&r.d.n?r.d.pct:null}return null}
+function colSort(rows,cs){const f=cs.dir==='asc'?1:-1,nm=(a,b)=>String(a.name).localeCompare(String(b.name),'fr');
+  return rows.sort((a,b)=>{const x=colVal(a,cs.col),y=colVal(b,cs.col);if(x==null&&y==null)return nm(a,b);if(x==null)return 1;if(y==null)return -1;
+    const d=typeof x==='string'?x.localeCompare(y,'fr'):x-y;return d*f||nm(a,b)})}
+function colMark(root,cs){root.querySelectorAll('th[data-col]').forEach(th=>{const on=!!cs&&cs.col===th.dataset.col;th.classList.toggle('sa',on&&cs.dir==='asc');th.classList.toggle('sd',on&&cs.dir==='desc');th.setAttribute('aria-sort',on?(cs.dir==='asc'?'ascending':'descending'):'none')})}
+function colNext(th,cs){const c=th.dataset.col;if(cs&&cs.col===c)return{col:c,dir:cs.dir==='asc'?'desc':'asc'};return{col:c,dir:c==='name'?'asc':'desc'}}
+function statsRows(){
+  const race=$("stRace").value, yr=$("stYear").value, lvl=$("stLevel").value, k=ST.kind;
+  /* Race du parent lui-même (étalon ou jument) : race déclarée par la SOREC sur le produit, sinon race de la fiche du parent */
+  const pr=(k==="pere"||k==="mere")?$("stPRace").value:"", PRC=new Map();
+  const parentRace=h=>{ if(PRC.has(h.id)) return PRC.get(h.id); const v=h[k+"Race"]||findParent(h[k],k,h)?.race||""; PRC.set(h.id,v); return v; };
+  const M=new Map();
+  for(const e of S.entries.values()){
+    if(race&&e.race!==race) continue; if(yr&&String(e.year)!==yr) continue;
+    if(lvl&&(lvl==="national"?e.niveau!=="national":e.niveau==="national")) continue;
+    const h=S.horses.get(e.horseId); if(!h) continue;
+    if(pr&&parentRace(h)!==pr) continue;
+    const owner=String(e.proprietaire||h.proprietaire||"").trim();
+    let raw;
+    if(k==="proprietaire") raw=owner;
+    else if(k==="np"){ raw=String(h.naisseur||"").trim(); if(!raw||norm(raw)!==norm(owner)) continue; }
+    else raw=String(h[k]||"").trim();
+    const key=norm(raw); if(!key||key==="?"||key==="-") continue;
+    let r=M.get(key); if(!r){ r={key,name:raw,names:new Map(),m:[0,0,0,0,0],prod:new Map(),part:new Set(),pod:new Set()}; M.set(key,r); }
+    r.names.set(raw,(r.names.get(raw)||0)+1);
+    /* Every horse entered counts as a participant, classé or not; only ranked results count in the medal columns */
+    r.part.add(h.id);
+    if(!(e.rang>=1)) continue;
+    if(e.rang<=3) r.pod.add(h.id);
+    r.m[Math.min(e.rang,4)]++; if(!r.prod.has(h.id)) r.prod.set(h.id,[]); r.prod.get(h.id).push(e);
+  }
+  const q=norm($("stQ").value);
+  let rows=[...M.values()].filter(r=>r.prod.size).map(r=>{ r.name=[...r.names.entries()].sort((a,b)=>b[1]-a[1])[0][0]; r.tot=r.m[1]+r.m[2]+r.m[3]; r.np=r.prod.size;
+    r.npart=r.part.size; r.pct=r.npart?r.pod.size/r.npart*100:0; return r; });
+  if(q) rows=rows.filter(r=>q.split(" ").every(t=>r.key.includes(t)));
+  const s=$("stSort").value;
+  if(k==="pere") for(const r of rows) r.d=declOf(r.key,race);
+  if(ST.cs) return colSort(rows,ST.cs);
+  if(s==="decl"||s==="dpct"){ rows=rows.filter(r=>r.d&&r.d.n); return rows.sort((a,b)=> s==="decl" ? b.d.n-a.d.n||b.d.c-a.d.c||a.name.localeCompare(b.name) : b.d.pct-a.d.pct||b.d.n-a.d.n||a.name.localeCompare(b.name)); }
+  rows.sort((a,b)=> s==="pct" ? b.pct-a.pct||b.npart-a.npart||a.name.localeCompare(b.name)
+    : s==="tot" ? b.tot-a.tot||b.m[1]-a.m[1]||a.name.localeCompare(b.name)
+    : s==="prod" ? b.np-a.np||b.tot-a.tot||a.name.localeCompare(b.name)
+    : b.m[1]-a.m[1]||b.m[2]-a.m[2]||b.m[3]-a.m[3]||b.m[4]-a.m[4]||a.name.localeCompare(b.name));
+  return rows;
+}
+/* Produits déclarés à la SOREC (champ produitsSorecN de la fiche de l'étalon) : nés de la 1re saillie jusqu'à l'année en cours - 2,
+   âge minimum pour concourir ; comptés par race du produit (A = Arabe-Barbe, B = Barbe, X = autre) pour respecter le filtre de race.
+   « Ayant concouru » = produits du registre de ce père, de cette race, avec au moins un engagement enregistré (toutes années). */
+const AGE_MIN_CONCOURS=2;
+function declOf(key,race){
+  const hs=(idx().byName.get(key)||NO_E).filter(h=>h.produitsSorecN&&h.sexe!=="F"); if(!hs.length) return null;
+  const lim=NOW_YEAR-AGE_MIN_CONCOURS; let n=0;
+  for(const h of hs) for(const [y,o] of Object.entries(h.produitsSorecN.parAn||{})){ if(+y>lim) continue;
+    n+= race==="Barbe"?(o.B||0) : race==="Arabe-Barbe"?(o.A||0) : (o.A||0)+(o.B||0)+(o.X||0); }
+  let c=0; for(const x of (idx().kids.get(key)||NO_E)){ if(norm(x.pere)!==key) continue; if(race&&x.race!==race) continue;
+    const y=byear(x); if(y&&y>lim) continue; if(entriesOf(x.id).length) c++; }
+  return {n,c,pct:n?Math.min(100,c/n*100):0};
+}
+function renderStats(){
+  const ys=new Set(); for(const e of S.entries.values()) ys.add(e.year);
+  const sy=$("stYear"), cur=sy.value; sy.innerHTML='<option value="">Toutes années</option>'+[...ys].sort((a,b)=>b-a).map(y=>`<option${String(y)===cur?" selected":""}>${y}</option>`).join("");
+  $("stHead").textContent=ST_HEAD[ST.kind];
+  $("stProdH").textContent = (ST.kind==="pere"||ST.kind==="mere") ? "Produits" : "Chevaux";
+  $("stPartH").innerHTML = `<span class="hm">${(ST.kind==="pere"||ST.kind==="mere") ? "Produits engagés" : "Chevaux engagés"}</span><span class="oi">Eng.</span>`;
+  for(const th of document.querySelectorAll("#v-stats th.stD")) th.hidden = ST.kind!=="pere";
+  { const P=$("stPRace"), on=ST.kind==="pere"||ST.kind==="mere"; P.hidden=!on; if(!on) P.value="";
+    const w=ST.kind==="mere"?"Jument":"Étalon"; P.options[0].text=`${w} : toutes races`; P.options[1].text=`${w} Barbe`; P.options[2].text=`${w} Arabe-Barbe`; }
+  const so=$("stSort"); for(const o of so.options) if(o.value==="decl"||o.value==="dpct") o.hidden = ST.kind!=="pere";
+  if(ST.kind!=="pere"&&(so.value==="decl"||so.value==="dpct")) so.value="med";
+  if(ST.cs&&ST.kind!=="pere"&&(ST.cs.col==="decl"||ST.cs.col==="dpct")) ST.cs=null;
+  colMark($("v-stats"),ST.cs);
+  const rows=statsRows(), shown=rows.slice(0,ST.limit);
+  const tp=rows.reduce((a,r)=>a+r.tot,0);
+  const t4=rows.reduce((a,r)=>a+r.m[4],0), U=ST_UNIT[ST.kind];
+  const sv=$("stSort").value;
+  $("stCount").textContent = (!ST.cs&&(sv==="decl"||sv==="dpct")) ? (rows.length ? `${rows.length} étalon${rows.length>1?"s":""} dont les produits déclarés à la SOREC ont été relevés · produits nés jusqu'en ${NOW_YEAR-AGE_MIN_CONCOURS} (âge minimum ${AGE_MIN_CONCOURS} ans pour concourir)${$("stRace").value?` · produits ${$("stRace").value}`:" · toutes races"}` : "Aucun étalon avec produits déclarés relevés pour ce filtre.")
+    : rows.length ? `${rows.length} ${rows.length>1?U[1]:U[0]} avec au moins un cheval classé · ${tp} podiums · ${t4} autres places classées` : "Aucun classement pour ce filtre.";
+  let rank=0, prev=null;
+  $("stBody").innerHTML = shown.map((r,i)=>{
+    const ss=$("stSort").value;
+    const sig=ST.cs?String(colVal(r,ST.cs.col)):ss==="tot"?r.tot+"|"+r.m[1]:ss==="prod"?r.np:ss==="pct"?r.pct.toFixed(4)+"|"+r.npart:ss==="decl"?r.d.n:ss==="dpct"?r.d.pct.toFixed(4)+"|"+r.d.n:r.m.join(",");
+    if(sig!==prev){ rank=i+1; prev=sig; }
+    const open=ST.open===r.key;
+    const nm = (ST.kind==="pere"||ST.kind==="mere") ? horseLink(r.name,ST.kind) : esc(tc(r.name));
+    let x="";
+    if(open){
+      const items=[...r.prod.entries()].map(([hid,es])=>{ const h=S.horses.get(hid);
+        es.sort((a,b)=>a.rang-b.rang||b.year-a.year);
+        const best=es[0].rang;
+        return {h,es,best}; }).sort((a,b)=>a.best-b.best||b.es.length-a.es.length||a.h.name.localeCompare(b.h.name));
+      x=`<tr class="stx"><td></td><td colspan="${ST.kind==="pere"?11:9}"><ul>${items.map(({h,es})=>`<li><button class="link" data-go="${esc(h.id)}">${esc(h.name)}</button> <span class="muted">${esc(tc(h.pere)||"-")} × ${esc(tc(h.mere)||"-")}${h.born?` · ${esc(h.born.slice(0,4))}`:""}</span> — ${es.map(e=>{const C=S.concours.get(e.concoursId)||{}; return `<span class="rank r${e.rang}">${e.rang}${e.rang===1?"er":"e"}</span> ${esc(C.label||LEVEL[e.niveau])}${e.niveau!=="national"?" "+esc(C.haras||e.haras||""):""} ${e.year}${String(e.classe).startsWith("CH")?" · championnat":""}${e.titre?` (${esc(e.titre)})`:""}`;}).join(" · ")}</li>`).join("")}</ul></td></tr>`;
+    }
+    return `<tr class="st" data-sk="${esc(r.key)}" aria-expanded="${open}"><td class="num">${rank}</td><td class="nmc">${nm}<span class="om stm" title="1ers · 2es · 3es · autres places"><span class="m1">${r.m[1]}</span> · <span class="m2">${r.m[2]}</span> · <span class="m3">${r.m[3]}</span> · +${r.m[4]}</span></td><td class="num m1 hm">${r.m[1]||""}</td><td class="num m2 hm">${r.m[2]||""}</td><td class="num m3 hm">${r.m[3]||""}</td><td class="num hm">${r.m[4]||""}</td><td class="num"><b>${r.tot||""}</b></td><td class="num hm">${r.np}</td><td class="num">${r.npart}</td><td class="num" title="${r.pod.size} sur ${r.npart} participant${r.npart>1?"s":""}">${r.pct.toFixed(1).replace(".",",")} %</td>${ST.kind==="pere"?(r.d?`<td class="num">${r.d.n}</td><td class="num" title="${r.d.c} produit${r.d.c>1?"s":""} ayant concouru sur ${r.d.n} déclaré${r.d.n>1?"s":""} (nés jusqu'en ${NOW_YEAR-AGE_MIN_CONCOURS})">${r.d.n?r.d.pct.toFixed(1).replace(".",",")+" %":"—"}</td>`:'<td class="num muted">—</td><td class="num muted">—</td>'):""}</tr>${x}`;
+  }).join("");
+  $("stMore").hidden = rows.length<=ST.limit;
+  $("stMore").textContent = `Afficher plus (${rows.length-ST.limit} restants)`;
+}
+$("stChips").addEventListener("click",e=>{const b=e.target.closest("[data-st]"); if(!b) return; ST.kind=b.dataset.st; ST.limit=50; ST.open=null;
+  for(const c of $("stChips").children) c.setAttribute("aria-pressed",c===b); renderStats();});
+for(const id of ["stRace","stPRace","stYear","stLevel","stSort"]) $(id).addEventListener("change",()=>{if(id==="stSort")ST.cs=null;ST.limit=50;ST.open=null;renderStats();});
+{const thd=$("v-stats").querySelector("thead"),go=th=>{ST.cs=colNext(th,ST.cs);ST.limit=50;ST.open=null;renderStats();};
+ thd.addEventListener("click",e=>{const th=e.target.closest("th[data-col]");if(th)go(th);});
+ thd.addEventListener("keydown",e=>{const th=e.target.closest("th[data-col]");if(th&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(th);}});}
+$("stQ").addEventListener("input",()=>{ST.limit=50;renderStats();});
+$("stMore").addEventListener("click",()=>{ST.limit+=50;renderStats();});
+$("stBody").addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){ setView("chevaux"); select(g.dataset.go); renderList(); return; }
+  const t=e.target.closest("tr.st"); if(t){ ST.open = ST.open===t.dataset.sk ? null : t.dataset.sk; renderStats(); }
+});
+
+/* ---------- Tabs ---------- */
+function setView(v){
+  S.view=v;
+  if(v==="stats") requestAnimationFrame(renderStats);
+  else if(S.stale?.has(v)) requestAnimationFrame(()=>renderView(v));
+  for(const b of document.querySelectorAll("nav.tabs button")){ b.setAttribute("aria-selected", b.dataset.v===v); if(b.dataset.v===v) try{b.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){} }
+  for(const s of ["chevaux","concours","stats","lign","import","verif"]) $("v-"+s).hidden = s!==v;
+  if(v==="lign") lgStart();
+  try{localStorage.setItem("reg.view",v)}catch(e){}
+}
+document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button"); if(b) setView(b.dataset.v);});
+
+/* ---------- Data ---------- */
+/* Only the visible tab is redrawn when data changes; the others are marked "stale" and redrawn when opened */
+let raf=0;
+S.stale=new Set(); S.dirty=new Set(); S.touched=new Set();
+function renderView(v,onlyTouched){
+  S.stale.delete(v);
+  if(v==="chevaux"){ renderList(); if(S.sel && (!onlyTouched || S.touched.has(S.sel) || S.touched.has("*")) && !document.activeElement?.closest?.("#editH")) renderDetail(); }
+  else if(v==="concours"){ renderConcoursList(); if(S.selC && !document.activeElement?.closest?.("#cdetail")) renderConcoursDetail(); }
+  else if(v==="import"){ renderConcoursList(); renderMaint(); }
+  else if(v==="verif") renderVerif();
+  else if(v==="stats") renderStats();
+  else if(v==="lign") renderLign();
+}
+function verifBadge(){ let n=0; for(const c of S.checks.values()) if(c.status==="open") n++; const b=$("vBadge"); b.hidden=!n; b.textContent=n; }
+function refresh(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{
+  const d=S.dirty; S.dirty=new Set();
+  if(d.has("entries")){ indexRanked(); fillFilterOptions(); }
+  if(d.has("checks")) verifBadge();
+  const views = d.has("checks")&&!d.has("horses")&&!d.has("entries")&&!d.has("concours") ? ["verif"] : ["chevaux","concours","import","verif","stats","lign"];
+  for(const v of views){ if(v===S.view) renderView(v,true); else S.stale.add(v); }
+  S.touched=new Set();
+  const ready=S.loaded.h&&S.loaded.e&&S.loaded.r&&S.loaded.c;
+  $("sync").textContent = ready ? `${S.horses.size} chevaux · ${S.concours.size} concours · à jour` : "Chargement…";
+});}
+/* ---------- Résultats regroupés : un document « resultats/{concours}__J{journée} » contient tous les engagements
+   de ce concours (et de cette journée), sous e:{idEngagement:{…}}. Les anciens documents « entries » un par un
+   restent lus tant qu'ils existent (migration progressive) ; un engagement présent dans un groupe l'emporte. */
+const GID=e=>e.concoursId+(e.journee!=null&&e.journee!==""?`__J${e.journee}`:"");
+const clean=e=>{ const {id,_g,...d}=e; return d; };
+async function retry(fn){ for(let i=0;;i++){ try{ return await fn(); }catch(err){ const c=err?.code;
+  if(i<5&&(c==="resource_exhausted"||c==="unavailable")){ await new Promise(r=>setTimeout(r,(c==="unavailable"?400:2500)*(i+1)+Math.random()*300)); continue; } throw err; } } }
+/* Écrit (fusionne) des engagements dans leur groupe ; crée le groupe s'il n'existe pas encore (une seule création à la fois) */
+async function groupWrite(g,es){
+  const ref=S.db.collection("resultats").doc(g);
+  if(!S.groups.has(g)){
+    if(!S.gCreate.has(g)){ const any=Object.values(es)[0];
+      S.gCreate.set(g,(async()=>{ const snap=await retry(()=>ref.get());
+        if(snap.exists) await retry(()=>ref.update({e:es}));
+        else await retry(()=>ref.set({concoursId:any.concoursId, journee:any.journee??null, e:es})); return true; })()); 
+      await S.gCreate.get(g); return; }
+    await S.gCreate.get(g); }
+  await retry(()=>ref.update({e:es}));
+}
+async function entUpdate(eid,patch){
+  const e=S.entries.get(eid); if(!e) throw new Error("engagement introuvable");
+  if(S.inR.has(eid)) return retry(()=>S.db.collection("resultats").doc(e._g).update({e:{[eid]:patch}}));
+  return retry(()=>S.db.collection("entries").doc(eid).update(patch));
+}
+/* ---------- Migration : anciens résultats un par un → documents regroupés (contrôlés avant suppression) ---------- */
+const stab=o=>JSON.stringify(o,Object.keys(o).sort());
+function renderMaint(){ const box=$("maint"); if(!box) return; const n=S.legacy.size;
+  box.hidden=!S.canWrite || (!n && !MIG.busy && !MIG.done);
+  $("mTxt").textContent = n ? `${n} résultats sont encore enregistrés un par un (un document chacun). Les regrouper par concours et par journée libère environ ${n-S.groups.size>0?n-S.groups.size:n} places dans la base (limite 25 000 documents). Chaque groupe est relu et comparé avant la suppression des anciens documents ; l'opération peut être relancée sans risque si elle s'interrompt.`
+    : `Tous les résultats sont regroupés : ${S.groups.size} documents pour ${S.entries.size} résultats.`;
+  $("mGo").hidden=!n; $("mGo").disabled=MIG.busy || !(S.loaded.e&&S.loaded.r); }
+const MIG={busy:false,done:false};
+async function migrer(){
+  if(MIG.busy) return; MIG.busy=true; renderMaint(); const msg=$("mMsg"); msg.className="note";
+  try{
+    /* 1. Copie des anciens résultats dans leurs groupes */
+    const src=new Map(); for(const id of S.legacy){ const e=S.entries.get(id); if(e && !S.inR.has(id)) src.set(id,clean(e)); }
+    const byG=new Map(); for(const [id,d] of src){ const g=GID(d); if(!byG.has(g)) byG.set(g,{}); byG.get(g)[id]=d; }
+    let i=0; for(const [g,es] of byG){ i++; msg.textContent=`Copie : groupe ${i}/${byG.size}…`; await groupWrite(g,es); }
+    /* 2. Contrôle : chaque ancien résultat doit se retrouver à l'identique dans son groupe */
+    const toCheck=new Set([...S.legacy]); const ok=[]; let bad=0; i=0;
+    const gs=new Map(); for(const id of toCheck){ const e=S.entries.get(id); if(!e) continue; const g=e._g||GID(e); if(!gs.has(g)) gs.set(g,[]); gs.get(g).push(id); }
+    for(const [g,ids] of gs){ i++; msg.textContent=`Contrôle : groupe ${i}/${gs.size}…`;
+      const snap=await retry(()=>S.db.collection("resultats").doc(g).get()); const es=snap.exists?(snap.data().e||{}):{};
+      for(const id of ids){ const want=src.get(id) || clean(S.entries.get(id)||{}); if(es[id] && stab(es[id])===stab(want)) ok.push(id); else if(es[id] && !src.has(id)) ok.push(id); else bad++; } }
+    if(bad){ msg.textContent=`${bad} résultat(s) ne correspondent pas après copie : rien n'a été supprimé. Relancez l'opération.`; msg.className="note err"; return; }
+    /* 3. Suppression des anciens documents (4 à la fois) */
+    let d=0; const q=[...ok];
+    const w=async()=>{ while(q.length){ const id=q.shift(); await retry(()=>S.db.collection("entries").doc(id).delete()); d++; if(d%25===0) msg.textContent=`Suppression des anciens documents : ${d}/${ok.length}…`; } };
+    await Promise.all([w(),w(),w(),w()]);
+    MIG.done=true; msg.textContent=`Terminé : ${ok.length} résultats vérifiés et regroupés, ${d} anciens documents supprimés.`;
+  }catch(err){ msg.textContent="Interrompu : "+(err?.message||err?.code||"erreur")+". Relancez : ce qui est fait est conservé."; msg.className="note err"; }
+  finally{ MIG.busy=false; renderMaint(); }
+}
+/* ---------- Lignées (pédigrées SOREC stockés dans la collection « pedigrees ») ---------- */
+const LG={mode:"anc",docs:new Map(),started:false,loaded:false,limit:50,open:null};
+const LG_POS={gp:["PP","PM","MP","MM"],agp:["PPP","PPM","PMP","PMM","MPP","MPM","MMP","MMM"],
+  g4:["PPP","PPM","PMP","PMM","MPP","MPM","MMP","MMM"].flatMap(k=>[k+"P",k+"M"])};
+function lgStart(){ if(LG.started||!S.db) return; LG.started=true;
+  S.db.collection("pedigrees").onSnapshot(snap=>{ for(const ch of snap.docChanges()){ if(ch.type==="removed") LG.docs.delete(ch.doc.id); else LG.docs.set(ch.doc.id,ch.doc.data()); }
+    LG.loaded=true; LG.cache=null; LG.pidx=null; AC.st=null; if(S.view==="lign") renderLign(); if(AC.wait){ AC.wait=false; acRun(); } },()=>{ $("lgCount").textContent="Pédigrées indisponibles."; }); }
+function lgYears(){ const ys=[...LG.docs.keys()].filter(k=>/^\d{4}$/.test(k)).map(Number).sort((a,b)=>a-b); return ys.length?ys:[2019,2020,2021,2022,2023,2024]; }
+function lgFill(){ const ys=lgYears(), de=$("lgDe"), a=$("lgA"), d0=de.value, a0=a.value;
+  de.innerHTML=ys.map(y=>`<option value="${y}"${String(y)===(d0||String(ys[0]))?" selected":""}>Nés à partir de ${y}</option>`).join("");
+  a.innerHTML=ys.map(y=>`<option value="${y}"${String(y)===(a0||String(ys[ys.length-1]))?" selected":""}>jusqu'à ${y}</option>`).join(""); }
+/* Résultats d'un descendant : engagé, podium, victoires */
+function lgRes(id){ const es=entriesOf(id); let pod=false,v=0; for(const e of es){ if(e.rang>=1&&e.rang<=3) pod=true; if(e.rang===1) v++; } return {eng:es.length>0,pod,v}; }
+function lgRows(){
+  const race=$("lgRace").value, de=+$("lgDe").value, a=+$("lgA").value, sx=$("lgSexe").value, q=norm($("lgQ").value);
+  const M=new Map();
+  const add=(key,label,meta,h)=>{ let r=M.get(key); if(!r){ r={key,label,...meta,desc:new Map(),eng:0,pod:0,vic:0,cote:{P:0,M:0}}; M.set(key,r); }
+    if(r.desc.has(h.id)) return r; const res=lgRes(h.id); r.desc.set(h.id,res); if(res.eng) r.eng++; if(res.pod) r.pod++; r.vic+=res.v; return r; };
+  if(LG.mode==="nick"){
+    for(const h of S.horses.values()){ const y=byear(h); if(!y||y<de||y>a) continue; if(race&&h.race!==race) continue;
+      if(!h.pere||!h.pereMere) continue;
+      add(norm(h.pere)+"|"+norm(h.pereMere),"",{pere:h.pere,pm:h.pereMere},h); }
+    for(const r of M.values()) if(r.desc.size<3) M.delete(r.key);
+  } else {
+    const niv=$("lgNiv").value, pos=LG_POS[niv];
+    for(let y=de;y<=a;y++){ const d=LG.docs.get(niv==="g4"?y+"-g4":String(y)); if(!d) continue;
+      for(const [hid,anc] of Object.entries(d.chevaux||{})){ const h=S.horses.get(hid); if(!h) continue; if(!h.pere&&!h.mere) continue;
+        if(race&&h.race!==race) continue;
+        for(const k of pos){ const v=anc[k]; if(!v) continue; const sexe=k.endsWith("P")?"M":"F"; if(sx&&sexe!==sx) continue;
+          const [nom,rc,sang,an]=v.split("|"); const r=add(norm(nom)+"|"+(an||""),nom,{nom,race:rc,an,sexe},h); r.cote[k[0]]++; } } }
+  }
+  let rows=[...M.values()].map(r=>{ r.n=r.desc.size; r.pct=r.eng?r.pod/r.eng*100:0; return r; });
+  if(q) rows=rows.filter(r=>q.split(" ").every(t=>r.key.includes(t)));
+  const s=$("lgSort").value;
+  if(s==="pct") rows=rows.filter(r=>r.eng>=10);
+  rows.sort((x,y)=> s==="pct"? y.pct-x.pct||y.pod-x.pod : s==="vic"? y.vic-x.vic||y.pod-x.pod : s==="desc"? y.n-x.n||y.pod-x.pod : y.pod-x.pod||y.vic-x.vic||y.n-x.n);
+  return rows;
+}
+const RACE_C={AB:"Arabe-Barbe",B:"Barbe",AR:"Pur-sang arabe"};
+function renderLign(){
+  if(!LG.loaded){ lgStart(); $("lgCount").textContent="Chargement des pédigrées…"; return; }
+  lgFill(); const nick=LG.mode==="nick";
+  for(const id of ["lgNiv","lgSexe"]) $(id).hidden=nick;
+  $("lgHead").innerHTML = nick
+    ? `<tr><th class="num">#</th><th>Père</th><th>Père de la mère</th><th class="num">Produits</th><th class="num">En concours</th><th class="num">Podium</th><th class="num">% podium</th><th class="num hm">Victoires</th></tr>`
+    : `<tr><th class="num">#</th><th>Ancêtre</th><th class="num hm">Né en</th><th class="hm">Race</th><th class="num">Descendants</th><th class="num">En concours</th><th class="num">Podium</th><th class="num">% podium</th><th class="num hm">Victoires</th><th class="hm">Côté</th></tr>`;
+  const rows=lgRows(), shown=rows.slice(0,LG.limit), cols=nick?8:10;
+  $("lgCount").textContent = rows.length ? `${rows.length} ${nick?"croisements (3 produits minimum)":"ancêtres"} · descendants ${$("lgRace").value||"toutes races"}, nés de ${$("lgDe").value} à ${$("lgA").value}` : "Aucun résultat pour ce filtre.";
+  $("lgBody").innerHTML = shown.map((r,i)=>{ const open=LG.open===r.key;
+    const main = nick
+      ? `<td class="nmc">${esc(tc(r.pere))}</td><td>${esc(tc(r.pm))}</td><td class="num">${r.n}</td><td class="num">${r.eng}</td><td class="num">${r.pod}</td><td class="num">${r.eng?Math.round(r.pct)+" %":"—"}</td><td class="num hm">${r.vic}</td>`
+      : `<td class="nmc">${esc(tc(r.nom))}<span class="om muted">${r.an||""} · ${r.sexe==="M"?"mâle":"femelle"}</span></td><td class="num hm">${esc(r.an||"—")}</td><td class="hm">${esc(RACE_C[r.race]||r.race||"")}</td><td class="num">${r.n}</td><td class="num">${r.eng}</td><td class="num">${r.pod}</td><td class="num">${r.eng?Math.round(r.pct)+" %":"—"}</td><td class="num hm">${r.vic}</td><td class="hm muted">${r.cote.P?`père ${r.cote.P}`:""}${r.cote.P&&r.cote.M?" · ":""}${r.cote.M?`mère ${r.cote.M}`:""}</td>`;
+    let x=""; if(open){ const ks=[...r.desc.entries()].map(([id,res])=>({h:S.horses.get(id),res})).filter(o=>o.h).sort((p,q)=>(q.res.pod-p.res.pod)||(q.res.v-p.res.v)||NCMP(p.h.name,q.h.name));
+      x=`<tr class="stx"><td colspan="${cols}"><ul>${ks.map(({h,res})=>{ const b=bestOf(entriesOf(h.id));
+        return `<li><button class="link" data-horse="${esc(h.id)}">${esc(h.name)}</button> <span class="muted">${byear(h)||""} · ${esc(tc(h.pere))} × ${esc(tc(h.mere))}</span>${b?` · ${esc(shortRes(b))}`:res.eng?' · <span class="muted">engagé</span>':""}</li>`; }).join("")}</ul></td></tr>`; }
+    return `<tr class="st" data-k="${esc(r.key)}" aria-expanded="${open}"><td class="num">${i+1}</td>${main}</tr>${x}`; }).join("");
+  $("lgMore").hidden = rows.length<=LG.limit;
+}
+$("lgChips").addEventListener("click",e=>{const b=e.target.closest(".chip"); if(!b) return; LG.mode=b.dataset.lg; LG.open=null; LG.limit=50;
+  for(const c of $("lgChips").children) c.setAttribute("aria-pressed",c===b); renderLign();});
+for(const id of ["lgRace","lgNiv","lgSexe","lgDe","lgA","lgSort"]) $(id).addEventListener("change",()=>{LG.limit=50;LG.open=null;renderLign();});
+let lgT=0; $("lgQ").addEventListener("input",()=>{clearTimeout(lgT); lgT=setTimeout(()=>{LG.limit=50;renderLign();},200);});
+$("lgMore").addEventListener("click",()=>{LG.limit+=50; renderLign();});
+$("lgBody").addEventListener("click",e=>{ const hb=e.target.closest("[data-horse]"); if(hb){ setView("chevaux"); select(hb.dataset.horse); renderList(); return; }
+  const tr=e.target.closest("tr.st"); if(!tr) return; LG.open = LG.open===tr.dataset.k ? null : tr.dataset.k; renderLign(); });
+/* ---------- Conseil d'accouplement (onglet Lignées) ---------- */
+const AC={};
+/* Pédigrée stocké d'un cheval (3 générations + 4e) : {position: nom normalisé} */
+function acPed(id){ if(!LG.pidx){ LG.pidx=new Map(); for(const [k,d] of LG.docs) for(const [hid,anc] of Object.entries(d.chevaux||{})){ const o=LG.pidx.get(hid)||{}; for(const [pos,v] of Object.entries(anc)) o[pos]=norm(String(v).split("|")[0]); LG.pidx.set(hid,o); } }
+  return LG.pidx.get(id)||null; }
+/* Produits d'un parent (règles de la page : sexe, âge, race, père de la mère) */
+function acKids(h,role){ return (idx().kids.get(norm(h.name))||NO_E).filter(k=>norm(k[role])===norm(h.name)&&findParent(k[role],role,k)?.id===h.id); }
+/* Ancêtres d'un cheval : position (P, PM, MPP…) → nom ; sources : son pédigrée, ceux de ses produits, les fiches */
+function acAnc(h,kids){ const A={}, put=(pos,n)=>{ n=norm(n); if(n&&!A[pos]) A[pos]=n; };
+  put("P",h.pere); put("M",h.mere); put("MP",h.pereMere);
+  const own=acPed(h.id); if(own) for(const [k,v] of Object.entries(own)) put(k,v);
+  const side=h.sexe==="F"?"M":"P";
+  for(const k of kids){ const pd=acPed(k.id); if(!pd) continue; for(const [pos,v] of Object.entries(pd)) if(pos[0]===side&&pos.length>1) put(pos.slice(1),v); }
+  for(const r of ["pere","mere"]){ const p=findParent(h[r],r,h); if(!p) continue; const x=r==="pere"?"P":"M"; put(x+"P",p.pere); put(x+"M",p.mere); put(x+"MP",p.pereMere);
+    const pp=acPed(p.id); if(pp) for(const [k,v] of Object.entries(pp)) if(k.length<=2) put(x+k,v); }
+  return A; }
+const acGen=A=>{ const G=new Map(); for(const [pos,n] of Object.entries(A)){ const g=pos.length; if(!G.has(n)||G.get(n)>g) G.set(n,g); } return G; };
+/* Lignes du produit : père (S), père du père (SP), père de la mère (MP), grand-père maternel (MMP) */
+function acLines(h){ const pd=acPed(h.id)||{}; let sp=pd.PP;
+  if(!sp){ const f=findParent(h.pere,"pere",h); sp=f?norm(f.pere):""; }
+  let mmp=pd.MMP; if(!mmp){ const m=findParent(h.mere,"mere",h); mmp=m?norm(m.pereMere):""; }
+  return {S:norm(h.pere),SP:sp||"",MP:norm(h.pereMere)||pd.MP||"",MMP:mmp||""}; }
+/* Statistiques par race du produit : étalons et croisements (calculées une fois) */
+function acStats(race){ const key=race+"|"+S.horses.size+"|"+LG.docs.size; if(AC.st?.key===key) return AC.st;
+  const sires=new Map(), N={A:new Map(),B:new Map(),C:new Map(),D:new Map()};
+  const bump=(m,k,id,res)=>{ let r=m.get(k); if(!r){ r={n:0,eng:0,pod:0,ids:[]}; m.set(k,r); } r.n++; if(res.eng) r.eng++; if(res.pod) r.pod++; r.ids.push(id); };
+  let gE=0,gP=0;
+  for(const h of S.horses.values()){ const y=byear(h); if(!y||y<2015||h.race!==race||!h.pere) continue;
+    const res=lgRes(h.id); if(res.eng) gE++; if(res.pod) gP++;
+    const k=norm(h.pere); let s=sires.get(k); if(!s){ s={name:h.pere,n:0,eng:0,pod:0,vic:0,last:0,kids:[],races:new Map()}; sires.set(k,s); }
+    s.n++; if(res.eng) s.eng++; if(res.pod) s.pod++; s.vic+=res.v; s.last=Math.max(s.last,y); s.kids.push(h);
+    const pr=h.pereRace||findParent(h.pere,"pere",h)?.race||""; s.races.set(pr,(s.races.get(pr)||0)+1);
+    const L=acLines(h);
+    if(L.MP) bump(N.A,L.S+"|"+L.MP,h.id,res); if(L.MMP) bump(N.B,L.S+"|"+L.MMP,h.id,res);
+    if(L.SP&&L.MP) bump(N.C,L.SP+"|"+L.MP,h.id,res); if(L.SP&&L.MMP) bump(N.D,L.SP+"|"+L.MMP,h.id,res); }
+  for(const s of sires.values()) s.race=[...s.races.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||"";
+  AC.st={key,sires,N,base:gE?gP/gE:0.2}; return AC.st; }
+function acFill(){ const r=$("acRace").value, l=[];
+  for(const h of S.horses.values()) if(h.sexe==="F"&&(!r||h.race===r)) l.push(`<option value="${esc(h.name+" · "+(byear(h)||"?")+" · "+(h.race||""))}">`);
+  $("acList").innerHTML=l.join(""); AC.fillR=r; }
+function acFind(){ const v=$("acQ").value.trim(); if(!v) return {err:"Saisissez le nom d'une jument."};
+  const [nm,yr,rc]=v.split(" · "); const race=$("acRace").value||rc||"";
+  let c=(idx().byName.get(norm(nm))||NO_E).filter(h=>h.sexe!=="M");
+  if(yr&&yr!=="?") c=c.filter(h=>String(byear(h))===yr); if(race) c=c.filter(h=>h.race===race);
+  if(!c.length) return {err:`Aucune jument « ${nm} » ${race?race+" ":""}dans le registre.`};
+  if(c.length>1) return {err:`Plusieurs juments « ${nm} » : choisissez-la dans la liste (année et race).`};
+  return {h:c[0]}; }
+const acPct=x=>Math.round(x*100)+" %";
+function acRun(){ const out=$("acOut");
+  if(!LG.loaded){ lgStart(); out.innerHTML='<p class="muted">Chargement des pédigrées…</p>'; AC.wait=true; return; }
+  const f=acFind(); if(f.err){ out.innerHTML=`<p class="note err">${esc(f.err)}</p>`; return; }
+  const m=f.h, mRace=m.race||$("acRace").value||"Barbe";
+  let eR=$("acERace").value||mRace; if(mRace==="Barbe") eR="Barbe";
+  const races= eR==="*"?["Barbe","Arabe-Barbe"]:[eR], min=+$("acMin").value, actif=$("acActif").checked;
+  const mk=acKids(m,"mere"), MA=acAnc(m,mk), MG=acGen(MA); MG.set(norm(m.name),0);
+  const mP=MA.P||"", mMP=MA.MP||"";
+  const rows=[], avoid=[];
+  for(const er of races){ const foal=(mRace==="Barbe"&&er==="Barbe")?"Barbe":"Arabe-Barbe", st=acStats(foal);
+    for(const [k,s] of st.sires){ if(s.race!==er||s.n<min) continue; if(actif&&s.last<2022) continue;
+      const sh=findParent(s.name,"pere",s.kids[0]); const SA=sh?acAnc(sh,s.kids):(()=>{ const A={}; for(const c of s.kids){ const pd=acPed(c.id); if(pd) for(const [pos,v] of Object.entries(pd)) if(pos[0]==="P"&&pos.length>1&&!A[pos.slice(1)]) A[pos.slice(1)]=v; } return A; })();
+      const SG=acGen(SA); SG.set(k,0);
+      /* Ancêtres communs, générations comptées depuis le poulain */
+      const com=[]; for(const [n,g] of SG) if(MG.has(n)) com.push({n,gs:g+1,gm:MG.get(n)+1});
+      com.sort((a,b)=>(a.gs+a.gm)-(b.gs+b.gm));
+      const close=com.some(c=>c.gs+c.gm<=5);
+      const base=(s.pod+st.base*4)/(s.eng+4);
+      const sp=SA.P||"", combos=[["A",k,mP,1,"l'étalon × le père de la jument"],["B",k,mMP,.5,"l'étalon × le père de la mère de la jument"],["C",sp,mP,.5,"le père de l'étalon × le père de la jument"],["D",sp,mMP,.25,"le père de l'étalon × le père de la mère de la jument"]];
+      let wP=0,wE=0; const nk=[];
+      for(const [c,a,b,w,lab] of combos){ if(!a||!b) continue; const r=st.N[c].get(a+"|"+b); if(!r||!r.n) continue; wP+=w*r.pod; wE+=w*r.eng; nk.push({lab,a,b,...r}); }
+      let score=(wP+base*3)/(wE+3); if(com.some(c=>c.gs+c.gm<=7)&&!close) score*=0.97;
+      const row={k,s,sh,er,foal,base,score,com,nk,close}; (close?avoid:rows).push(row); } }
+  rows.sort((a,b)=>b.score-a.score||b.s.pod-a.s.pod); avoid.sort((a,b)=>b.score-a.score);
+  AC.res={m,rows,avoid}; AC.open=null; acRender(); }
+function acRender(){ const R=AC.res; if(!R) return; const {m,rows,avoid}=R, out=$("acOut");
+  const A=acAnc(m,acKids(m,"mere")), nb=Object.keys(A).length;
+  const comTxt=r=>r.com.length?r.com.slice(0,3).map(c=>`${esc(tc(c.n))} ${c.gs}×${c.gm}`).join(", ")+(r.com.length>3?"…":""):'<span class="muted">aucun</span>';
+  const nkTxt=r=>r.nk.length?r.nk.map(x=>`${x.n} produit${x.n>1?"s":""} / ${x.pod} podium · ${esc(tc(x.a))} × ${esc(tc(x.b))}`).join("<br>"):'<span class="muted">pas encore de produit</span>';
+  const line=(r,i)=>{ const open=AC.open===r.k+"|"+r.er; let x="";
+    if(open){ const ids=[...new Set(r.nk.flatMap(n=>n.ids))].map(id=>S.horses.get(id)).filter(Boolean);
+      x=`<tr class="stx"><td colspan="7">${r.nk.map(n=>`<div><b>${esc(n.lab)}</b> (${esc(tc(n.a))} × ${esc(tc(n.b))}) : ${n.n} produit${n.n>1?"s":""}, ${n.eng} en concours, ${n.pod} sur le podium</div>`).join("")||'<div class="muted">Aucun produit de ces croisements au registre : le score est celui de l\'étalon seul.</div>'}
+        ${ids.length?`<ul>${ids.map(h=>{const b=bestOf(entriesOf(h.id)); return `<li><button class="link" data-horse="${esc(h.id)}">${esc(h.name)}</button> <span class="muted">${byear(h)||""} · ${esc(tc(h.pere))} × ${esc(tc(h.mere))}</span>${b?" · "+esc(shortRes(b)):""}</li>`;}).join("")}</ul>`:""}
+        ${r.com.length?`<div class="muted">Ancêtres communs (génération côté père × côté mère, comptée depuis le poulain) : ${r.com.map(c=>esc(tc(c.n))+" "+c.gs+"×"+c.gm).join(", ")}</div>`:""}</td></tr>`; }
+    return `<tr class="st" data-ac="${esc(r.k+"|"+r.er)}" aria-expanded="${open}"><td class="num">${i+1}</td>
+      <td class="nmc">${r.sh?`<button class="link" data-horse="${esc(r.sh.id)}">${esc(r.s.name)}</button>`:esc(r.s.name)}<div class="muted" style="font-size:12px">${r.sh?(byear(r.sh)||"")+" · ":""}${esc(r.er)}${r.foal!==r.er?" → poulain "+esc(r.foal):""} · dernier produit ${r.s.last}</div></td>
+      <td class="num">${r.s.n}</td><td class="num">${r.s.pod}/${r.s.eng} <span class="muted">(${r.s.eng?acPct(r.s.pod/r.s.eng):"—"})</span></td>
+      <td>${nkTxt(r)}</td><td>${comTxt(r)}</td><td class="num"><b>${acPct(r.score)}</b></td></tr>${x}`; };
+  const head=`<tr><th class="num">#</th><th>Étalon</th><th class="num">Produits</th><th class="num">Podium / en concours</th><th>Croisements déjà observés avec la lignée de la jument</th><th>Ancêtres communs</th><th class="num">Score</th></tr>`;
+  out.innerHTML=`<p><b>${esc(m.name)}</b> <span class="muted">(${byear(m)||"?"}, ${esc(m.race||"race ?")})</span> · ${esc(tc(m.pere)||"père ?")} × ${esc(tc(m.mere)||"mère ?")}${A.MP?` par ${esc(tc(A.MP))}`:""} · ${nb} ancêtres connus</p>
+    <p class="muted">Score = taux de podium attendu pour le poulain : réussite des produits de l'étalon (nés depuis 2015), corrigée par les croisements déjà observés (poids 1 pour étalon × père de la jument, ½ pour les autres). Peu de produits = score proche de la moyenne. Ancêtres communs : « 3×4 » = 3e génération côté père, 4e côté mère. Cliquez sur une ligne pour le détail.</p>
+    <div class="tbl"><table><thead>${head}</thead><tbody id="acBody">${rows.slice(0,AC.lim||15).map(line).join("")||'<tr><td colspan="7" class="muted">Aucun étalon ne remplit ces conditions.</td></tr>'}</tbody></table></div>
+    ${rows.length>(AC.lim||15)?'<div class="actions"><button class="btn ghost" id="acMore">Afficher plus</button></div>':""}
+    ${avoid.length?`<h3 style="margin-top:14px">À éviter : consanguinité proche (${avoid.length})</h3><p class="muted">Un ancêtre reviendrait aux deux premières ou trois premières générations (somme des générations ≤ 5).</p>
+      <div class="tbl"><table><thead>${head}</thead><tbody id="acBody2">${avoid.map(line).join("")}</tbody></table></div>`:""}`; }
+$("acGo").addEventListener("click",()=>{ AC.lim=15; acRun(); });
+$("acQ").addEventListener("keydown",e=>{ if(e.key==="Enter"){ AC.lim=15; acRun(); } });
+$("acQ").addEventListener("focus",()=>{ if(AC.fillR!==$("acRace").value||!$("acList").children.length) acFill(); });
+$("acRace").addEventListener("change",()=>{ acFill(); if(AC.res) acRun(); });
+for(const id of ["acERace","acMin","acActif"]) $(id).addEventListener("change",()=>{ if(AC.res) acRun(); });
+$("acOut").addEventListener("click",e=>{ const hb=e.target.closest("[data-horse]"); if(hb){ setView("chevaux"); select(hb.dataset.horse); renderList(); return; }
+  if(e.target.id==="acMore"){ AC.lim=(AC.lim||15)+15; acRender(); return; }
+  const tr=e.target.closest("tr.st"); if(!tr) return; const k=tr.dataset.ac; AC.open=AC.open===k?null:k; acRender(); });
+function subR(db,onFirst){
+  let first=true;
+  db.collection("resultats").onSnapshot(snap=>{
+    const changes=snap.docChanges(); let n=0; const upd=[];
+    for(const ch of changes){ const g=ch.doc.id, prevIds=S.groups.get(g)||new Set();
+      const es = ch.type==="removed" ? {} : (ch.doc.data().e||{}); const ids=new Set(Object.keys(es));
+      for(const id of prevIds) if(!ids.has(id)){ upd.push([id,undefined]); }
+      for(const id of ids){ const cur={id,...es[id],_g:g}, old=S.entries.get(id);
+        if(old && old._g===g && JSON.stringify(old)===JSON.stringify(cur)) continue; upd.push([id,cur]); }
+      if(ch.type==="removed") S.groups.delete(g); else S.groups.set(g,ids); }
+    const inc = IDX && upd.length<=300; if(upd.length>300) S.touched.add("*");
+    for(const [id,cur] of upd){ const old=S.entries.get(id);
+      if(old) S.touched.add(old.horseId); if(cur) S.touched.add(cur.horseId);
+      if(cur){ S.inR.add(id); S.entries.set(id,cur); if(inc) idxApply("entries",old,cur); }
+      else { S.inR.delete(id); if(S.legacy.has(id)) continue; S.entries.delete(id); if(inc) idxApply("entries",old,undefined); } }
+    if(!inc&&upd.length) IDX=null;
+    S.loaded.r=true; if(upd.length||first){ S.dirty.add("entries"); refresh(); }
+    if(first){ first=false; onFirst?.(); }
+  },err=>{ $("sync").textContent="Données indisponibles ("+(err?.code||"erreur")+")"; });
+}
+function sub(db,name,map,flag,onFirst){
+  let first=true;
+  db.collection(name).onSnapshot(snap=>{
+    const changes=snap.docChanges();
+    /* Small batches update the index in place; large ones (first load, big import) rebuild it once */
+    const inc = IDX && changes.length<=300 && (name==="horses"||name==="entries");
+    /* Remember which horses are concerned, so an open horse page is redrawn only if it changed */
+    if(changes.length>300) S.touched.add("*");
+    for(const ch of changes){ const id=ch.doc.id, old=map.get(id);
+      if(name==="entries"){ if(ch.type==="removed") S.legacy.delete(id); else S.legacy.add(id); if(S.inR.has(id)) continue; }
+      if(name==="horses") S.touched.add(id); else if(name==="entries"){ if(old) S.touched.add(old.horseId); const nh=ch.type!=="removed"?ch.doc.data().horseId:null; if(nh) S.touched.add(nh); } else if(name==="concours") S.touched.add("*");
+      if(ch.type==="removed"){ map.delete(id); if(inc) idxApply(name,old,undefined); }
+      else { const cur={id,...ch.doc.data()}; map.set(id,cur); if(inc) idxApply(name,old,cur); } }
+    if(!inc && (name==="horses"||name==="entries")) IDX=null;
+    S.loaded[flag]=true; S.dirty.add(name); refresh();
+    if(first){ first=false; onFirst?.(); }
+  },err=>{ $("sync").textContent="Données indisponibles ("+(err?.code||"erreur")+")"; });
+}
+
+/* ---------- Recherche SOREC (navigateur de l'application Claude, Barbe et Arabe-Barbe seulement) ---------- */
+const SB="host:claude_browser";
+const S_RECH="https://haras.sorec.ma/chevaux/recherche-chevaux";
+/* La fiche s'ouvre par une redirection vers une adresse http:// en erreur : on recharge directement son adresse https://, toujours la même */
+const S_FICHE="https://haras.sorec.ma/chevaux/recherche-chevaux?portletInfo=/__pmPE-Esirema-Portlets0x2portlet0x1equides!65763cdf-af24-43e4-98a5-2930ff2d85f1_view/__wsPE-Esirema-Portlets0x2portlet0x1equides!65763cdf-af24-43e4-98a5-2930ff2d85f1_normal/__rpPE-Esirema-Portlets0x2portlet0x1equides!65763cdf-af24-43e4-98a5-2930ff2d85f1___jpfbJSFTARGET/view0xc3A0xc2Fpages0xc2Fchevaux0xc2Fequide0x2xhtml&";
+const RACES_SOREC=["Barbe","Arabe-Barbe"];
+const SORE={mcp:null,dispo:false,busy:false,vue:false,tab:null,nom:"",horseId:null,log:[],cands:[],ignores:0,err:"",fini:false};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function sorecCta(){
+  const q=$("q").value.trim(); if(q.length<2||!S.canWrite) return "";
+  if((idx().byName.get(norm(q))||NO_E).length) return "";
+  return `<div class="sorec-cta"><span>« ${esc(q.toUpperCase())} » n'a pas de fiche dans le registre.</span>${SORE.dispo
+    ?`<button class="btn" id="sorecFind"${SORE.busy?" disabled":""}>Chercher sur la SOREC</button>`
+    :'<span class="muted">La recherche sur le site de la SOREC fonctionne quand le registre est ouvert dans l\'application Claude pour ordinateur.</span>'}</div>`;
+}
+function slog(t,err){ SORE.log.push({t,err:!!err}); if(SORE.vue&&!S.sel) renderDetail(); }
+async function bcall(tool,input){
+  const r=await SORE.mcp.callTool(SB,tool,input,{cache:false});
+  return (r.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("\n");
+}
+const T=()=>SORE.tab;
+async function sorecOuvrir(url){
+  if(SORE.tab){ try{ await bcall("navigate",{tabId:SORE.tab,url}); return; }catch(e){ if(e?.code!=="tool_error") throw e; SORE.tab=null; } }
+  const t=await bcall("preview_start",{url});
+  const m=/\(tabId ([^)\s]+)\)/.exec(t)||/tabId[:\s]+"?([\w-]+)/.exec(t);
+  SORE.tab=m?m[1]:null;
+}
+function sorecErreur(e){
+  const c=e?.code, m=String(e?.message||e||"");
+  if(c==="server_not_connected") return "Le navigateur de l'application Claude n'est pas joignable : ouvrez le registre dans l'application Claude pour ordinateur.";
+  if(c==="cancelled"||c==="approval_required") return "Action non autorisée dans l'application Claude.";
+  if(c==="not_in_manifest"||c==="not_granted") return "Cette page n'a pas l'autorisation d'utiliser le navigateur de l'application.";
+  if(/allowed|autoris/i.test(m)) return "Le site haras.sorec.ma n'est pas encore autorisé dans le navigateur de l'application Claude : autorisez-le (de préférence « toujours ») puis relancez.";
+  return "Erreur : "+m.slice(0,240);
+}
+/* --- lecture des pages SOREC --- */
+const SUFX=["ARABE-BARBE","ARABE BARBE","BARBE","ARBE","AR","PSA","PS","AA","SF","TF","R.N.C"];
+function sxStrip(n){ n=String(n||"").trim().replace(/\s*\(\s*[\d.,]+\s*%\s*\)\s*$/,"");
+  for(const x of SUFX){ if(n.toUpperCase().endsWith(" "+x)) return n.slice(0,-x.length-1).trim(); } return n; }
+function raceSorec(s){ const u=norm(s);
+  if(/arabe[- ]barbe/.test(u)||/(^|\W)arbe(\W|$)/.test(u)) return "Arabe-Barbe";
+  if(/(^|\W)barbe(\W|$)/.test(u)) return "Barbe";
+  if(/(^|\W)(ar|arabe)(\W|$)/.test(u)) return "Pur-sang arabe";
+  return String(s||"").trim(); }
+const sansCiv=s=>String(s||"").trim().replace(/^(MR|MME|MLLE|M\.)\s+/i,"").trim();
+function champS(lines,lab){
+  const re=new RegExp("^\\s*"+lab+"\\s*:\\s*(.*)$","i");
+  for(let k=0;k<lines.length;k++){ const m=re.exec(lines[k]); if(!m) continue; const v=m[1].trim(); if(v) return v;
+    for(const n of lines.slice(k+1,k+4)){ const x=n.trim(); if(!x) continue;
+      if(/^[^:]{1,40}\s:\s*/.test(x)||x.startsWith("Par ")||/^(PRODUITS|SAILLIES|P[ÉE]DIGR[ÉE]E)$/i.test(x)) return ""; return x; }
+    return ""; }
+  return ""; }
+function parseFicheSorec(txt){
+  const L=String(txt||"").replace(/\r|\t/g," ").replace(/\u00a0/g," ").split("\n");
+  const nm=champS(L,"Nom"), m=/^(.*?)\s*\(([MFH])\)\s*$/.exec(nm);
+  const f={name:(m?m[1]:nm).trim(), sexe:m?m[2]:"", race:raceSorec(champS(L,"Race"))};
+  const sang=champS(L,"%\\s*sang\\s*arab\\w*"); if(sang&&!isNaN(parseFloat(sang.replace(",",".")))) f.sangArabe=parseFloat(sang.replace(",","."));
+  f.born=(champS(L,"Naissance").match(/\d{4}/)||[""])[0];
+  const par=L.map(x=>x.trim()).find(x=>/^Par\s/.test(x));
+  if(par){ const p=/^Par\s+(.+?)\s+et\s+(.+?)(?:\s+par\s+(.+?))?\s*$/.exec(par); if(p){ f.pere=sxStrip(p[1]); f.mere=sxStrip(p[2]); if(p[3]) f.pereMere=sxStrip(p[3]); } }
+  f.robe=champS(L,"Robe"); f.proprietaire=sansCiv(champS(L,"Propri[eèé]taire")); f.naisseur=sansCiv(champS(L,"Naisseur"));
+  return f; }
+function parseResultats(txt){
+  const i=String(txt).search(/\nACTIONS\n/i); if(i<0) return [];
+  let t=txt.slice(i+9); const j=t.search(/\nPage\s*:/); if(j>=0) t=t.slice(0,j);
+  return t.split(/\n\s*\n/).map(b=>b.split("\n").map(x=>x.trim()).filter(Boolean)).filter(l=>l.length>=2)
+    .map((l,k)=>({k,nom:l[0],raceTxt:l[1],race:raceSorec(l[1]),annee:((l[2]||"").match(/\d{4}/)||[""])[0],pere:l[3]||"",mere:l[5]||"",pereMere:l[7]||""})); }
+const unq=s=>s.replace(/\\"/g,'"');
+function parseGrille(rp){
+  const L=rp.split("\n"); const hi=L.findIndex(l=>/generic "Date Naissance"/.test(l)); if(hi<0) return {head:[],rows:[]};
+  let g=hi; while(g>=0&&!/^\s*grid \[/.test(L[g])) g--; if(g<0) return {head:[],rows:[]};
+  const gi=L[g].search(/\S/), rows=[]; let cur=null, cell=null;
+  for(let i=g+1;i<L.length;i++){ const l=L[i], ind=l.search(/\S/); if(ind<=gi) break; let m;
+    if(/^\s*row \[/.test(l)){ cur={head:false,cells:[]}; rows.push(cur); cell=null; continue; }
+    if(!cur) continue;
+    if(/^\s*columnheader/.test(l)){ cur.head=true; cell={t:"",ind}; cur.cells.push(cell); continue; }
+    if((m=/^\s*gridcell(?: "((?:[^"\\]|\\.)*)")? \[/.exec(l))){ cell={t:m[1]?unq(m[1]):"",ind}; cur.cells.push(cell); continue; }
+    if((m=/^\s*generic "((?:[^"\\]|\\.)*)" \[/.exec(l))&&cell&&ind>cell.ind&&!cell.t) cell.t=unq(m[1]); }
+  const hr=rows.find(r=>r.head);
+  return {head:hr?hr.cells.map(c=>c.t):[], rows:rows.filter(r=>!r.head).map(r=>r.cells.map(c=>c.t))}; }
+function comboAnnees(rp){
+  const L=rp.split("\n"); const a=L.findIndex(l=>/Annee Naissance/i.test(l)); if(a<0) return null;
+  let ci=-1; for(let i=a;i<L.length;i++) if(/^\s*combobox\b/.test(L[i])){ ci=i; break; } if(ci<0) return null;
+  const combo=(/\[(ref_\d+)\]/.exec(L[ci])||[])[1], years=[]; let ok=null;
+  for(let i=ci+1;i<L.length;i++){ const m=/^\s*option "(\d{4})"/.exec(L[i]); if(m) years.push(m[1]);
+    const b=/^\s*button \[(ref_\d+)\] type="submit"/.exec(L[i]); if(b){ ok=b[1]; break; } }
+  return {combo,ok,years}; }
+const refsSubmit=f=>[...String(f).matchAll(/\[(ref_\d+)\] type="submit"/g)].map(x=>x[1]);
+/* Attend que la page soit chargée : relit jusqu'à ce que test() renvoie une valeur, ou abandonne après max ms */
+async function attendre(lire,test,max=20000,pas=800){ const t0=Date.now();
+  for(;;){ let v=null; try{ v=test(await lire()); }catch(e){ if(e?.code&&e.code!=="tool_error") throw e; }
+    if(v) return v; if(Date.now()-t0>max) return null; await sleep(pas); } }
+const champNom=rp=>{ const m=/^\s*textbox "[^"]*Nom[^"]*" \[(ref_\d+)\]/mi.exec(rp)||/^\s*textbox(?: "[^"]*")? \[(ref_\d+)\][^\n]*type="text"/m.exec(rp); return m&&m[1]; };
+/* --- étapes --- */
+async function sorecChercher(nom){
+  await sorecOuvrir(S_RECH);
+  const ref=await attendre(()=>bcall("read_page",{tabId:T(),filter:"interactive"}),champNom,25000);
+  if(!ref) throw new Error("champ « Nom » introuvable sur la page de recherche SOREC (page toujours pas chargée après 25 s)");
+  await bcall("form_input",{tabId:T(),ref,value:nom,action_summary:"Saisit le nom du cheval dans la recherche SOREC"});
+  const subs=await attendre(()=>bcall("find",{tabId:T(),query:"submit"}),f=>{ const s=refsSubmit(f); return s.length?s:null; },10000);
+  if(!subs) throw new Error("bouton RECHERCHER introuvable");
+  await bcall("computer",{tabId:T(),action:"left_click",ref:subs[0],action_summary:"Lance la recherche SOREC"});
+  SORE.surResultats=true;
+  const txt=await attendre(()=>bcall("get_page_text",{tabId:T(),max_chars:40000}),x=>(/\nACTIONS\n/i.test(x)||/aucun(e)? (r[ée]sultat|cheval|enregistrement)/i.test(x))?x:null,25000);
+  return txt?parseResultats(txt):[]; }
+async function sorecFiche(nom,k){
+  if(!SORE.surResultats) await sorecChercher(nom);
+  const subs=refsSubmit(await bcall("find",{tabId:T(),query:"submit"}));
+  if(!subs[2+k]) throw new Error("bouton de la fiche introuvable dans la liste SOREC");
+  SORE.surResultats=false;
+  await bcall("computer",{tabId:T(),action:"left_click",ref:subs[2+k],action_summary:"Ouvre la fiche SOREC du cheval"});
+  await sleep(1500); await bcall("navigate",{tabId:T(),url:S_FICHE});
+  const txt=await attendre(()=>bcall("get_page_text",{tabId:T(),max_chars:20000}),x=>/(^|\n)\s*Nom\s*:/.test(x)&&/(^|\n)\s*Race\s*:/.test(x)?x:null,25000);
+  if(!txt) throw new Error("la fiche SOREC ne s'est pas chargée après 25 s");
+  return parseFicheSorec(txt); }
+async function sorecProduits(){
+  const m=await attendre(()=>bcall("find",{tabId:T(),query:"Produits"}),f=>/generic "Produits" \[(ref_\d+)\]/.exec(f),15000);
+  if(!m) throw new Error("onglet Produits introuvable");
+  await bcall("computer",{tabId:T(),action:"left_click",ref:m[1],action_summary:"Ouvre l'onglet Produits"});
+  let rp=await attendre(()=>bcall("read_page",{tabId:T(),max_chars:120000}),x=>comboAnnees(x)?x:null,15000)||await bcall("read_page",{tabId:T(),max_chars:120000});
+  let c=comboAnnees(rp);
+  if(!c||!c.years.length){ slog("Aucune année de naissance de produits déclarée à la SOREC."); return []; }
+  slog(`Années de naissance des produits : ${c.years.join(", ")}.`);
+  const out=[], vus=new Set();
+  for(const y of c.years){
+    await bcall("form_input",{tabId:T(),ref:c.combo,value:y,action_summary:"Choisit l'année "+y}); await sleep(1500);
+    rp=await bcall("read_page",{tabId:T(),max_chars:120000}); c=comboAnnees(rp)||c;
+    await bcall("computer",{tabId:T(),action:"left_click",ref:c.ok,action_summary:"Affiche les produits nés en "+y}); await sleep(2500);
+    rp=await bcall("read_page",{tabId:T(),max_chars:120000}); c=comboAnnees(rp)||c;
+    const g=parseGrille(rp), H=g.head.map(x=>norm(x)), col=n=>H.indexOf(n);
+    const iN=col("nom"), iD=col("date naissance"), iR=col("race"), iE=col("etat"), iP=H.findIndex(x=>x==="mere"||x==="pere"),
+      iPr=col("proprietaire"), iNa=col("naisseur"), iS=col("statut da");
+    let n=0;
+    for(const r of g.rows){ const an=((r[iD]||"").match(/\d{4}/)||[""])[0]; if(an!==y) continue;
+      const nomP=(r[iN]||"").trim(); if(!nomP||vus.has(nomP+"|"+an)) continue; vus.add(nomP+"|"+an); n++;
+      const sang=/(\d{1,3}[.,]\d+)/.exec(r[iR]||"");
+      out.push({nom:nomP,annee:an,race:raceSorec(r[iR]),sang:sang?Math.round(parseFloat(sang[1].replace(",","."))*100)/100:null,
+        etat:r[iE]||"",autre:r[iP]||"",autreRole:g.head[iP]||"",proprietaire:sansCiv(r[iPr]),naisseur:sansCiv(r[iNa]),statutDA:r[iS]||""}); }
+    slog(`${y} : ${n} produit${n>1?"s":""}`+(g.rows.length>=10?" (10 lignes affichées : la liste de cette année est peut-être incomplète)":""));
+  }
+  return out; }
+/* --- enchaînement --- */
+function sorecReset(nom,horseId){ Object.assign(SORE,{busy:true,vue:true,nom,horseId,log:[],cands:[],ignores:0,err:"",fini:false}); S.sel=null; renderDetail(); renderList(); }
+function sorecFin(err){ SORE.busy=false; SORE.fini=true; if(err) SORE.err=err; renderList(); renderDetail(); }
+async function sorecLancer(nom,horseId){
+  if(SORE.busy||!SORE.dispo||!nom) return;
+  sorecReset(nom,horseId);
+  try{
+    slog(`Recherche de « ${nom} » sur le site de la SOREC…`);
+    const res=await sorecChercher(nom);
+    const meme=res.filter(r=>norm(r.nom)===norm(nom));
+    SORE.cands=meme.filter(r=>RACES_SOREC.includes(r.race)); SORE.ignores=meme.length-SORE.cands.length;
+    slog(`${SORE.cands.length} fiche${SORE.cands.length>1?"s":""} Barbe / Arabe-Barbe`+(SORE.ignores?`, ${SORE.ignores} d'une autre race ignorée${SORE.ignores>1?"s":""}`:"")+".");
+    if(horseId){ /* fiche existante : on prend la fiche SOREC de même année et de même race */
+      const h=S.horses.get(horseId), y=String(byear(h)||"");
+      const c=SORE.cands.filter(r=>(!y||r.annee===y)&&(!h.race||r.race===h.race));
+      if(c.length!==1){ sorecFin(c.length?"Plusieurs fiches SOREC correspondent : choisissez ci-dessous.":"Aucune fiche SOREC de même année et de même race."); return; }
+      await sorecImporter(c[0],horseId); return; }
+    sorecFin("");
+  }catch(e){ slog(sorecErreur(e),true); sorecFin(sorecErreur(e)); }
+}
+async function sorecCreer(i){ const c=SORE.cands[i]; if(!c||SORE.busy) return; SORE.busy=true; SORE.err=""; renderDetail();
+  const ex=sorecDansRegistre(c); await sorecImporter(c, ex?ex.id:null); }
+function sorecDansRegistre(c){ const l=(idx().byName.get(norm(c.nom))||NO_E).filter(h=>String(byear(h)||"")===c.annee&&(!h.race||h.race===c.race)); return l.length===1?l[0]:null; }
+async function sorecImporter(c,horseId){
+  try{
+    SORE.busy=true; slog(`Ouverture de la fiche SOREC ${c.nom} (${c.annee}, ${c.race})…`);
+    const f=await sorecFiche(SORE.nom,c.k);
+    if(norm(f.name)!==norm(c.nom)) throw new Error("la fiche ouverte ne correspond pas ("+(f.name||"?")+")");
+    let id=horseId;
+    if(!id){
+      id=slug(f.name)+"-"+(f.born||c.annee); if(S.horses.has(id)) id+= f.race==="Arabe-Barbe"?"-ab":"-b";
+      const d={name:f.name.toUpperCase(),born:f.born||c.annee,sexe:f.sexe||null,race:f.race,robe:f.robe||null,pere:f.pere||null,mere:f.mere||null,
+        pereMere:f.pereMere||null,sangArabe:f.sangArabe??null,proprietaire:f.proprietaire||null,naisseur:f.naisseur||null,
+        source:"Site SOREC (importé le "+new Date().toLocaleDateString("fr-FR")+")"};
+      await S.db.collection("horses").doc(id).set(d); slog(`Fiche créée dans le registre : ${d.name} (${d.born}).`);
+    } else {
+      const h=S.horses.get(id)||{}, upd={};
+      for(const k of ["sexe","robe","pere","mere","pereMere","proprietaire","naisseur"]) if(!h[k]&&f[k]) upd[k]=f[k];
+      if(h.sangArabe==null&&f.sangArabe!=null) upd.sangArabe=f.sangArabe;
+      if(Object.keys(upd).length){ await S.db.collection("horses").doc(id).update(upd); slog("Champs vides complétés : "+Object.keys(upd).join(", ")+"."); }
+    }
+    slog("Lecture des produits, année par année…");
+    const P=await sorecProduits();
+    await S.db.collection("horses").doc(id).update({produitsSorec:P,sorecMaj:new Date().toISOString().slice(0,10)});
+    slog(`${P.length} produit${P.length>1?"s":""} enregistré${P.length>1?"s":""} sur la fiche.`);
+    SORE.busy=false; SORE.vue=false; SORE.fini=true; S.sel=id; renderList(); renderDetail();
+  }catch(e){ slog(sorecErreur(e),true); sorecFin(sorecErreur(e)); }
+}
+function sorecPanel(){
+  const cands=SORE.cands.map((c,i)=>{ const ex=sorecDansRegistre(c);
+    return `<tr><td><b>${esc(c.nom)}</b></td><td>${esc(c.race)}<br><span class="muted">${esc(c.raceTxt)}</span></td><td class="num">${esc(c.annee)}</td>
+      <td>${esc(tc(c.pere)||"-")} × ${esc(tc(c.mere)||"-")}${c.pereMere?` <span class="muted">par ${esc(tc(c.pereMere))}</span>`:""}</td>
+      <td>${ex?`<button class="link" data-go="${esc(ex.id)}">Fiche du registre</button><br>`:""}<button class="btn${ex?" ghost":""}" data-sorec-creer="${i}" style="padding:5px 10px"${SORE.busy?" disabled":""}>${ex?"Récupérer les produits":"Créer la fiche + produits"}</button></td></tr>`;}).join("");
+  return `<div class="dwrap"><button class="btn ghost back" id="back">← Liste</button>
+    <div class="dhead"><h2>${esc(SORE.nom)}</h2><span class="pill">Recherche SOREC</span>${!SORE.busy?'<button class="btn ghost" id="sorecFermer" style="margin-left:auto;padding:4px 10px">Fermer</button>':""}</div>
+    <p class="muted" style="margin-top:8px">Le navigateur de l'application Claude interroge haras.sorec.ma. Seules les fiches Barbe et Arabe-Barbe (ARBE) sont retenues ; les produits sont relevés pour chaque année de naissance (année de saillie + 1).</p>
+    <div class="sbox"><ol class="slog">${SORE.log.map(l=>`<li${l.err?' class="err"':""}>${esc(l.t)}</li>`).join("")}${SORE.busy?'<li><span class="spin"></span>en cours…</li>':""}</ol></div>
+    ${SORE.err&&!SORE.log.some(l=>l.t===SORE.err)?`<p class="note err">${esc(SORE.err)}</p>`:""}
+    ${SORE.cands.length?`<h3 class="sec">Fiches SOREC trouvées <small>${SORE.cands.length}</small></h3><div class="tbl"><table><thead><tr><th>Nom</th><th>Race</th><th class="num">Né en</th><th>Père × mère</th><th></th></tr></thead><tbody>${cands}</tbody></table></div>`
+      :(SORE.fini&&!SORE.err?`<p class="muted">Aucune fiche Barbe ou Arabe-Barbe à ce nom sur le site de la SOREC.</p>`:"")}
+  </div>`;
+}
+/* --- Complétion automatique des mères listées dans « À vérifier » (lignes SOREC) --- */
+const AUTO={run:false,stop:false,log:[],n:{fixed:0,ok:0,amb:0,none:0,err:0},max:"25"};
+const autoOpen=()=>[...S.checks.values()].filter(c=>c.status==="open"&&String(c.concoursId||"").startsWith("sorec-")&&c.mere)
+  .sort((a,b)=>(a.sorecAuto?1:0)-(b.sorecAuto?1:0)||String(a.id).localeCompare(String(b.id)));
+function alog(t,err){ AUTO.log.push({t,err:!!err}); if(AUTO.log.length>200) AUTO.log.shift(); autoRender(); }
+function autoHtml(){
+  if(!S.canWrite) return "";
+  const L=autoOpen(); if(!L.length&&!AUTO.log.length) return "";
+  if(!SORE.dispo) return `<div class="sauto"><b>Compléter les mères depuis la SOREC</b><span class="muted">${L.length} ligne${L.length>1?"s":""} SOREC à traiter. La recherche automatique fonctionne quand le registre est ouvert dans l'application Claude pour ordinateur.</span></div>`;
+  const n=AUTO.n, tot=n.fixed+n.ok+n.amb+n.none+n.err;
+  return `<div class="sauto"><b>Compléter les mères depuis la SOREC</b>
+    <span class="muted">Pour chaque ligne SOREC encore ouverte, le navigateur de l'application cherche la jument sur haras.sorec.ma. La fiche n'est créée ou complétée (champs vides seulement) que si la SOREC renvoie un seul résultat à ce nom, de même race, née au moins 3 ans avant son premier produit et sans contradiction avec le registre. Au moindre doute (plusieurs résultats, homonyme dans le registre, race, année ou parents différents), rien n'est modifié : la ligne reste ouverte avec une note, pour une recherche manuelle.</span>
+    <div class="row">${AUTO.run
+      ?`<span class="spin"></span><span>En cours…</span><button class="btn ghost" id="autoStop"${AUTO.stop?" disabled":""}>${AUTO.stop?"Arrêt après cette jument…":"Arrêter"}</button>`
+      :`<label>Traiter <select id="autoMax"><option value="10"${AUTO.max==="10"?" selected":""}>10</option><option value="25"${AUTO.max==="25"?" selected":""}>25</option><option value="50"${AUTO.max==="50"?" selected":""}>50</option><option value="all"${AUTO.max==="all"?" selected":""}>toutes</option></select> juments</label><button class="btn" id="autoGo"${!L.length||SORE.busy?" disabled":""}>Lancer</button><span class="muted">${L.length} ligne${L.length>1?"s":""} ouverte${L.length>1?"s":""}</span>`}</div>
+    ${tot?`<div class="cnt"><span>Corrigé : <b>${n.fixed}</b></span><span>OK tel quel (SOREC sans père) : <b>${n.ok}</b></span><span>Plusieurs résultats / homonymes (manuel) : <b>${n.amb}</b></span><span>Autres doutes ou introuvable (manuel) : <b>${n.none}</b></span>${n.err?`<span>Erreurs : <b>${n.err}</b></span>`:""}</div>`:""}
+    ${AUTO.log.length?`<ol class="slog">${AUTO.log.slice(-60).map(l=>`<li${l.err?' class="err"':""}>${esc(l.t)}</li>`).join("")}</ol>`:""}</div>`;
+}
+function autoRender(){ const el=$("vSorec"); if(el){ const sc=el.querySelector(".slog")?.scrollTop; el.innerHTML=autoHtml(); const s=el.querySelector(".slog"); if(s) s.scrollTop=s.scrollHeight; } }
+async function autoNote(c,txt){ try{ await S.db.collection("checks").doc(c.id).update({sorecAuto:txt+" ("+new Date().toLocaleDateString("fr-FR")+")",valeur:String(c.valeur||"").split(" ‖ SOREC")[0]+" ‖ SOREC : "+txt}); }catch(e){} }
+async function autoUne(c){
+  const nom=c.mere, race=c.race;
+  const prods=[...S.horses.values()].filter(h=>norm(h.mere)===norm(nom)&&h.race===race);
+  const ys=prods.map(byear).filter(Boolean), minY=ys.length?Math.min(...ys):null;
+  /* Règle : au moindre doute, aucune fiche n'est modifiée ; la ligne reste ouverte avec une note et sera traitée à la main */
+  const doute=async(t,amb)=>{ AUTO.n[amb?"amb":"none"]++; alog(`${nom} : ${t} → laissé pour une recherche manuelle.`); await autoNote(c,t+" : à vérifier à la main"); };
+  const cible=c.horseId?S.horses.get(c.horseId):null;
+  const homs=(idx().byName.get(norm(nom))||NO_E).filter(h=>h.sexe!=="M"&&h.race===race);
+  if((!cible&&homs.length)||homs.length>1) return doute(`${homs.length} jument${homs.length>1?"s":""} ${nom} déjà dans le registre (${homs.map(h=>byear(h)||"?").join(", ")})`,true);
+  const res=await sorecChercher(nom);
+  const memes=res.filter(r=>norm(r.nom)===norm(nom));
+  if(!memes.length) return doute("aucune fiche à ce nom sur la SOREC");
+  if(memes.length>1) return doute(`${memes.length} résultats à ce nom sur la SOREC (${memes.map(r=>r.race+" "+(r.annee||"?")).join(", ")})`,true);
+  const c0=memes[0];
+  if(c0.race!==race) return doute(`la seule fiche SOREC est en race ${c0.race||"?"}`);
+  if(!c0.annee) return doute("fiche SOREC sans année de naissance");
+  if(minY&&+c0.annee>minY-3) return doute(`la fiche SOREC (née en ${c0.annee}) est trop jeune pour un produit né en ${minY}`);
+  if(cible&&byear(cible)&&+c0.annee!==byear(cible)) return doute(`année différente : registre ${byear(cible)}, SOREC ${c0.annee}`);
+  const f=await sorecFiche(nom,c0.k);
+  if(norm(f.name)!==norm(nom)) throw new Error("la fiche ouverte ne correspond pas ("+(f.name||"?")+")");
+  if(f.sexe&&f.sexe!=="F") return doute(`la fiche SOREC (${c0.annee}) est celle d'un mâle`);
+  if(f.born&&f.born!==c0.annee) return doute(`année incohérente sur la SOREC (${c0.annee} / ${f.born})`);
+  if(cible){ const diff=["pere","mere","pereMere"].filter(k=>cible[k]&&f[k]&&norm(cible[k])!==norm(f[k]));
+    if(diff.length) return doute("différence avec le registre : "+diff.map(k=>`${k==="pereMere"?"père de la mère":k==="pere"?"père":"mère"} ${cible[k]} / SOREC ${f[k]}`).join(", ")); }
+  const today=new Date().toISOString().slice(0,10);
+  let id=cible?cible.id:null;
+  if(!id){
+    id=slug(f.name)+"-"+(f.born||c0.annee); if(S.horses.has(id)) id+= race==="Arabe-Barbe"?"-ab":"-b";
+    const d={name:f.name.toUpperCase(),born:f.born||c0.annee,sexe:"F",race,robe:f.robe||"",pere:f.pere||"",mere:f.mere||"",proprietaire:f.proprietaire||"",naisseur:f.naisseur||"",
+      source:"Site SOREC (import automatique du "+new Date().toLocaleDateString("fr-FR")+")",sorecMaj:today};
+    if(f.pereMere) d.pereMere=f.pereMere; if(f.sangArabe!=null) d.sangArabe=f.sangArabe;
+    await S.db.collection("horses").doc(id).set(d);
+  } else {
+    const h=S.horses.get(id)||{}, upd={sorecMaj:today};
+    for(const k of ["robe","pere","mere","pereMere","proprietaire","naisseur"]) if(!h[k]&&f[k]) upd[k]=f[k];
+    if(h.sangArabe==null&&f.sangArabe!=null) upd.sangArabe=f.sangArabe;
+    await S.db.collection("horses").doc(id).update(upd);
+  }
+  const st=f.pere?"fixed":"ok";
+  await S.db.collection("checks").doc(c.id).update({status:st,horseId:id,sorecAuto:"importé ("+new Date().toLocaleDateString("fr-FR")+")"});
+  AUTO.n[st]++;
+  alog(`${nom} (${f.born||c0.annee}) : `+(f.pere?`${f.pere} × ${f.mere||"?"}${f.pereMere?" par "+f.pereMere:""} → Corrigé.`:"pas de parents déclarés à la SOREC → OK tel quel."));
+}
+async function autoLancer(){
+  if(AUTO.run||SORE.busy||!SORE.dispo) return;
+  const L=autoOpen(), N=AUTO.max==="all"?L.length:Math.min(+AUTO.max,L.length);
+  Object.assign(AUTO,{run:true,stop:false,log:[],n:{fixed:0,ok:0,amb:0,none:0,err:0}}); SORE.busy=true; autoRender();
+  alog(`Début : ${N} jument${N>1?"s":""} à chercher sur la SOREC.`);
+  let errs=0;
+  for(let i=0;i<N&&!AUTO.stop;i++){ const c=S.checks.get(L[i].id)||L[i]; if(c.status!=="open") continue;
+    try{ await autoUne(c); errs=0; }
+    catch(e){ const m=sorecErreur(e); AUTO.n.err++; errs++; alog(`${c.mere} : ${m}`,true); SORE.surResultats=false;
+      if(["server_not_connected","cancelled","approval_required","not_in_manifest","not_granted"].includes(e?.code)||/allowed|autoris/i.test(String(e?.message||""))||errs>=3){ alog("Arrêt de la série.",true); break; } }
+    await sleep(800); }
+  alog(AUTO.stop?"Série arrêtée.":"Série terminée.");
+  AUTO.run=false; AUTO.stop=false; SORE.busy=false; autoRender(); renderVerif();
+}
+$("vSorec").addEventListener("click",e=>{ if(e.target.closest("#autoGo")) autoLancer(); if(e.target.closest("#autoStop")){ AUTO.stop=true; autoRender(); } });
+$("vSorec").addEventListener("change",e=>{ if(e.target.id==="autoMax") AUTO.max=e.target.value; });
+
+/* --- produits déclarés à la SOREC : comptage par année de naissance et par race (champ produitsSorecN) --- */
+function sorecDeclHtml(h){
+  const N=h.produitsSorecN; if(!N||!N.parAn) return "";
+  const lim=NOW_YEAR-AGE_MIN_CONCOURS, ans=Object.keys(N.parAn).sort((a,b)=>b-a);
+  const kids=(idx().kids.get(norm(h.name))||NO_E).filter(x=>norm(x.pere)===norm(h.name)&&entriesOf(x.id).length);
+  const conc=y=>kids.filter(x=>byear(x)===+y).length;
+  let tA=0,tB=0,tX=0,tC=0,tot=0;
+  const hx=ans.some(y=>N.parAn[y].X), z=v=>v?v:'<span class="muted">0</span>';
+  const body=ans.map(y=>{ const o=N.parAn[y], t=(o.A||0)+(o.B||0)+(o.X||0), ok=+y<=lim, c=conc(y);
+    if(ok){ tA+=o.A||0; tB+=o.B||0; tX+=o.X||0; tot+=t; tC+=c; }
+    return `<tr${ok?"":' class="muted"'}><td class="num">${esc(y)}</td><td class="num">${z(o.B)}</td><td class="num">${z(o.A)}</td>${hx?`<td class="num">${z(o.X)}</td>`:""}<td class="num"><b>${t}</b></td><td class="num">${ok?c:'<span title="Trop jeunes pour concourir">—</span>'}</td><td class="num">${ok&&t?Math.round(Math.min(100,c/t*100))+" %":"—"}</td></tr>`; }).join("");
+  return `<h3 class="sec">Produits déclarés à la SOREC <small>${tot} nés de ${ans[ans.length-1]||"?"} à ${lim} (en âge de concourir) · ${tC} ont concouru (${tot?Math.round(Math.min(100,tC/tot*100)):0} %)${N.maj?` · relevé le ${fmtDate(N.maj)}`:""}</small></h3>
+    <div class="tbl"><table><thead><tr><th class="num">Nés en</th><th class="num">Barbe</th><th class="num">Arabe-Barbe</th>${hx?'<th class="num">Autre</th>':""}<th class="num">Total</th><th class="num">Ont concouru</th><th class="num">%</th></tr></thead>
+    <tbody>${body}<tr><td><b>Total ${ans[ans.length-1]||""}–${lim}</b></td><td class="num"><b>${tB}</b></td><td class="num"><b>${tA}</b></td>${hx?`<td class="num"><b>${tX}</b></td>`:""}<td class="num"><b>${tot}</b></td><td class="num"><b>${tC}</b></td><td class="num"><b>${tot?Math.round(Math.min(100,tC/tot*100))+" %":"—"}</b></td></tr></tbody></table></div>
+    <p class="muted" style="font-size:13px;margin:6px 0 0">Les produits nés après ${lim} n'ont pas encore l'âge de concourir (${AGE_MIN_CONCOURS} ans) : ils sont listés en gris et ne comptent pas dans le total.</p>`;
+}
+/* --- produits SOREC sur la fiche, rapprochés des concours --- */
+function matchProduit(p){ const c=idx().byName.get(norm(p.nom))||NO_E, y=+p.annee;
+  const a=c.filter(x=>byear(x)===y); if(a.length) return a[0];
+  return c.length===1&&!byear(c[0])?c[0]:null; }
+function sorecProduitsHtml(h){
+  const P=h.produitsSorec; if(!Array.isArray(P)) return "";
+  const lignes=P.map(p=>{ const m=matchProduit(p), es=m?entriesOf(m.id):NO_E; return {p,m,es,b:bestOf(es)}; });
+  const enC=lignes.filter(l=>l.es.length).length, pod=lignes.filter(l=>l.es.some(e=>e.rang&&e.rang<=3)).length;
+  const ans=[...new Set(P.map(p=>p.annee))].sort((a,b)=>b-a);
+  const role=(P.find(p=>p.autreRole)||{}).autreRole||(h.sexe==="F"?"Père":"Mère");
+  const body=ans.map(y=>{ const L=lignes.filter(l=>l.p.annee===y);
+    return `<tr class="yrow"><td colspan="6">Nés en ${esc(y)} · saillie ${+y-1} · ${L.length} produit${L.length>1?"s":""}</td></tr>`+L.map(({p,m,es,b})=>{
+      const ql=es.find(qualif);
+      const res=es.length?`${b?`<b>${esc(shortRes(b))}</b>`:'<span class="muted">non classé</span>'}${b&&b.titre?"":ql?` <span class="pill q">→ ${qualif(ql)}</span>`:""}<br><span class="muted">${es.length} participation${es.length>1?"s":""} · ${[...new Set(es.map(e=>e.year))].sort().join(", ")}</span>`:'<span class="muted">aucun concours enregistré</span>';
+      return `<tr><td>${m?`<button class="link" data-go="${esc(m.id)}">${esc(p.nom)}</button>`:esc(p.nom)}</td><td>${esc(p.race)}${p.sang!=null?`<br><span class="muted">${esc(String(p.sang).replace(".",","))} %</span>`:""}</td>
+        <td>${esc(tc(p.autre)||"-")}</td><td>${esc(tc(p.proprietaire)||"-")}</td><td>${esc(tc(p.naisseur)||"-")}</td><td>${res}</td></tr>`;}).join(""); }).join("");
+  return `<h3 class="sec">Produits déclarés à la SOREC <small>${P.length} produit${P.length>1?"s":""} · ${enC} en concours · ${pod} sur podium${h.sorecMaj?` · relevé le ${fmtDate(h.sorecMaj)}`:""}</small></h3>
+    ${P.length?`<div class="tbl"><table><thead><tr><th>Produit</th><th>Race</th><th>${esc(tc(role))}</th><th>Propriétaire</th><th>Naisseur</th><th>Résultats en concours</th></tr></thead><tbody>${body}</tbody></table></div>`:'<p class="muted">Aucun produit déclaré à la SOREC.</p>'}`;
+}
+
+let view="chevaux"; try{ view=localStorage.getItem("reg.view")||"chevaux"; S.sel=localStorage.getItem("reg.sel"); }catch(e){}
+setView(view); renderList(); renderDetail();
+(async()=>{
+  const db = window.claude?.use ? await window.claude.use("db") : null;
+  if(!db){ $("sync").textContent="Connectez-vous à claude.ai pour ouvrir le registre"; $("list").innerHTML=`<div class="empty"><h2>Registre indisponible</h2>Ce registre est enregistré sur claude.ai. Ouvrez-le connecté à votre compte pour consulter les chevaux.</div>`; return; }
+  S.db=db;
+  const user = await window.claude.use("user");
+  const can = user ? await user.can("data.write") : null;
+  S.canWrite = can !== false;
+  /* Recherche SOREC : seulement dans l'application Claude pour ordinateur (navigateur intégré) */
+  window.claude.use("mcp").then(async m=>{ if(!m) return; SORE.mcp=m;
+    try{ const lt=await m.listTools(SB); SORE.dispo=!!lt?.servers?.some(x=>x.server===SB); }catch(e){ SORE.dispo=false; }
+    if(SORE.dispo){ renderList(); renderDetail(); autoRender(); } }).catch(()=>{});
+  /* "À vérifier" points are loaded once the horses and results are on screen */
+  let pending=4; const next=()=>{ if(--pending===0) sub(db,"checks",S.checks,"k"); };
+  sub(db,"horses",S.horses,"h",next); subR(db,next); sub(db,"entries",S.entries,"e",next); sub(db,"concours",S.concours,"c",next);
+  /* Double clic de confirmation (les fenêtres de confirmation du navigateur sont bloquées dans la page) */
+  $("mGo").addEventListener("click",()=>{ const b=$("mGo");
+    if(b.dataset.arm){ delete b.dataset.arm; b.textContent="Regrouper les résultats"; migrer(); return; }
+    b.dataset.arm="1"; b.textContent="Confirmer : regrouper puis supprimer les anciens documents";
+    setTimeout(()=>{ if(b.dataset.arm){ delete b.dataset.arm; b.textContent="Regrouper les résultats"; } },8000); });
+  /* Export complet de la base en un fichier (sauvegarde + analyses hors ligne) */
+  $("expBtn").addEventListener("click",async()=>{
+    const b=$("expBtn"); if(!(S.loaded.h&&S.loaded.e&&S.loaded.r&&S.loaded.c&&S.loaded.k)){ b.textContent="Patientez, chargement…"; setTimeout(()=>b.textContent="Exporter la base",2500); return; }
+    const dl=await window.claude.use("downloads").catch(()=>null);
+    if(!dl){ b.textContent="Export indisponible ici"; b.disabled=true; return; }
+    const obj=m=>{const o={}; for(const [id,v] of m){ const {id:_,_g:__,...d}=v; o[id]=d; } return o;};
+    const now=new Date(), day=now.toISOString().slice(0,10);
+    const out={exporte:now.toISOString(),nb:{horses:S.horses.size,entries:S.entries.size,concours:S.concours.size,checks:S.checks.size},
+      horses:obj(S.horses),entries:obj(S.entries),concours:obj(S.concours),checks:obj(S.checks)};
+    b.disabled=true; b.textContent="Préparation…";
+    try{ await dl.save({filename:`registre-export-${day}.json`,data:new Blob([JSON.stringify(out)])}); b.textContent="Export enregistré"; }
+    catch(e){ b.textContent=e?.code==="declined"?"Export annulé":"Échec de l'export"; }
+    setTimeout(()=>{b.textContent="Exporter la base"; b.disabled=false;},4000);
+  });
+})();
+})();
+</script>
+
+</body></html>
