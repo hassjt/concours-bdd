@@ -1,0 +1,28 @@
+{
+  "manifest_version": "0.2",
+  "name": "faras",
+  "display_name": "faras",
+  "version": "1.0.0",
+  "description": "Pilote l'application FARAS (SOREC) dans un émulateur Android avec adb : lecture de l'écran en texte, toucher, saisie, défilement, capture.",
+  "long_description": "Utilisé par le Registre Barbe / Arabe-Barbe pour relever les informations de l'application FARAS en mode invité (lecture seule, aucune connexion). Nécessite un émulateur Android (Android Studio) ou un téléphone en débogage USB, et adb (installé avec Android Studio). Outils : faras_etat, faras_ouvrir, faras_ecran, faras_toucher, faras_saisir, faras_touche, faras_defiler, faras_capture, faras_liste.",
+  "author": { "name": "Hassan Janati" },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/server/index.js"] }
+  },
+  "tools": [
+    { "name": "faras_etat", "description": "adb, émulateur, FARAS installée, application au premier plan" },
+    { "name": "faras_ouvrir", "description": "Lance FARAS" },
+    { "name": "faras_ecran", "description": "Éléments de l'écran en texte" },
+    { "name": "faras_toucher", "description": "Touche un point ou un texte" },
+    { "name": "faras_saisir", "description": "Saisit un texte dans un champ" },
+    { "name": "faras_touche", "description": "Touche système (retour, entrée…)" },
+    { "name": "faras_defiler", "description": "Fait défiler l'écran" },
+    { "name": "faras_capture", "description": "Capture d'écran" },
+    { "name": "faras_liste", "description": "Relève une liste défilante" }
+  ],
+  "keywords": ["faras", "sorec", "chevaux", "android"],
+  "license": "MIT",
+  "compatibility": { "platforms": ["win32", "darwin", "linux"], "runtimes": { "node": ">=18.0.0" } }
+}
