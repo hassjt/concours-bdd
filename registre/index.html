@@ -74,6 +74,26 @@ dl.kv dd{margin:0;overflow-wrap:anywhere}
 .ped-tree .cell{border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
 .ped-tree .cell small{display:block;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .ped-tree .cell span{font-family:var(--f-display);font-weight:700;overflow-wrap:anywhere}
+.asc-wrap{--asc-cw:150px;--asc-rw:22px;--asc-rh:46px;--asc-cx:color-mix(in srgb,var(--muted) 40%,transparent);overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.asc-head{display:grid;gap:0;margin-bottom:8px;min-width:max-content}
+.asc-h{font-family:var(--f-body);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
+.asc{display:grid;gap:0;min-width:max-content;align-items:stretch}
+.asc-n{align-self:center;border:1px solid var(--line);border-left:3px solid var(--line);border-radius:6px;padding:6px 9px;background:var(--surface);min-height:40px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1;margin:3px 0}
+.asc-n.m{border-left-color:#8fb3d9;background:color-mix(in srgb,#8fb3d9 12%,var(--surface))}
+.asc-n.f{border-left-color:#e3a8b8;background:color-mix(in srgb,#e3a8b8 12%,var(--surface))}
+.asc-n.vide{border-style:dashed;border-left-style:dashed;opacity:.55;align-items:center;justify-content:center;color:var(--muted);font-size:.75rem}
+.asc-nm{font-family:var(--f-display);font-weight:700;font-size:.9rem;line-height:1.15;overflow-wrap:anywhere}
+.asc-nm a{color:var(--green);text-decoration:none}
+.asc-mt{font-size:.72rem;color:var(--muted);margin-top:1px}
+.asc-rail{position:relative;pointer-events:none}
+.asc-rail::before{content:"";position:absolute;left:50%;top:25%;bottom:25%;border-left:1.5px solid var(--asc-cx)}
+.asc-rail::after{content:"";position:absolute;left:0;width:50%;top:50%;border-top:1.5px solid var(--asc-cx)}
+.asc-n.child-stub::before{content:"";position:absolute;left:calc(-1*var(--asc-rw)/2 - 1px);width:calc(var(--asc-rw)/2);top:50%;border-top:1.5px solid var(--asc-cx)}
+.asc-n.hl{outline:2px solid var(--saffron);outline-offset:1px;z-index:3}
+.asc-rail.hl::before,.asc-rail.hl::after{border-color:var(--saffron)}
+.asc-n.hl.child-stub::before{border-color:var(--saffron)}
+.asc-n.pin{outline:2px solid var(--saffron);background:var(--saffron-soft)}
+@media(max-width:560px){.asc-wrap{--asc-cw:132px}}
 .ped-tree .sire{grid-row:span 2;display:flex;flex-direction:column;justify-content:center}
 .ped-tree .na{color:var(--muted);font-family:var(--f-body);font-weight:400}
 .section{margin-top:22px}
@@ -198,6 +218,9 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
+document.addEventListener("mouseover",e=>{ const box=e.target.closest("[data-asc]"); if(!box||box.dataset.pin) return; const nn=e.target.closest(".asc-n[data-pos]"); ascHl(box, nn?nn.dataset.pos:null); });
+document.addEventListener("mouseout",e=>{ const box=e.target.closest("[data-asc]"); if(box&&!box.dataset.pin) ascHl(box,null); });
+document.addEventListener("click",e=>{ if(e.target.closest("a")) return; const box=e.target.closest("[data-asc]"); if(!box) return; const nn=e.target.closest(".asc-n[data-pos]"); if(!nn) return; const p=nn.dataset.pos; if((box.dataset.pin||"")===p){ box.removeAttribute("data-pin"); ascHl(box,null); } else { box.dataset.pin=p; ascHl(box,p); } });
 
 function viewList(){
   const years=[...new Set(D.H.map(h=>yr(h[3])).filter(Boolean))].sort((a,b)=>b-a);
@@ -232,6 +255,37 @@ function renderList(){
   const b=$('#more'); if(b)b.onclick=()=>{st.shown+=60;renderList()};
 }
 
+function ascData(root){
+  const A={}, put=(pos,idx,name)=>{ if(A[pos]) return; const sx=pos.slice(-1)==="P"?"m":"f";
+    if(idx!=null){ const x=D.H[idx]; A[pos]={i:idx,n:x[0],r:x[1],a:yr(x[3]),sx}; }
+    else if(name){ A[pos]={i:null,n:name,r:"",a:"",sx}; } };
+  const rec=(idx,pos,d)=>{ if(idx==null||d>=4) return; const x=D.H[idx];
+    put(pos+"P", x._s_, x._s_==null?x[6]:null); put(pos+"M", x._m_, x._m_==null?x[7]:null);
+    rec(x._s_,pos+"P",d+1); rec(x._m_,pos+"M",d+1); };
+  rec(root,"",0);
+  const sub=D.H[root]; if(!A["MP"] && sub[8]) put("MP",null,sub[8]);
+  return A;
+}
+function ascSection(root){
+  const A=ascData(root), keys=Object.keys(A);
+  if(!keys.length) return `<section class="panel"><h3>Ascendance</h3><p class="na">Aucun ascendant renseigné.</p></section>`;
+  const G=Math.min(4,Math.max(...keys.map(k=>k.length))), leaf=2**G;
+  const colPos=g=>{ const o=[],n=2**g; for(let k=0;k<n;k++){ let s=""; for(let b=g-1;b>=0;b--) s+=((k>>b)&1)?"M":"P"; o.push(s);} return o; };
+  const heads=["Parents","Grands-parents","Arrière-grands-parents","4e génération"];
+  const ct=[]; for(let g=1;g<=G;g++){ ct.push("var(--asc-cw)"); if(g<G) ct.push("var(--asc-rw)"); } const tmpl=ct.join(" ");
+  let head=""; for(let g=1;g<=G;g++) head+=`<div class="asc-h" style="grid-column:${2*g-1}">${heads[g-1]}</div>`;
+  let cells="";
+  for(let g=1;g<=G;g++){ const span=2**(G-g);
+    colPos(g).forEach((p,j)=>{ const a=A[p], stub=g>1?" child-stub":"", gr=`grid-column:${2*g-1};grid-row:${j*span+1} / span ${span}`;
+      if(!a){ cells+=`<div class="asc-n vide${stub}" data-pos="${p}" style="${gr}">inconnu</div>`; return; }
+      const nm=a.i!=null?hlink(a.i,a.n):`<span>${esc(a.n)}</span>`;
+      const meta=[a.r,a.a].filter(Boolean).join(" · ");
+      cells+=`<div class="asc-n ${a.sx}${stub}" data-pos="${p}" style="${gr}"><div class="asc-nm">${nm}</div>${meta?`<div class="asc-mt">${esc(meta)}</div>`:""}</div>`; });
+    if(g<G){ const ps=2**(G-g); colPos(g).forEach((p,j)=>{ cells+=`<div class="asc-rail" data-rail="${p}" style="grid-column:${2*g};grid-row:${j*ps+1} / span ${ps}"></div>`; }); } }
+  return `<section class="panel"><h3>Ascendance</h3><div class="asc-wrap"><div class="asc-head" style="grid-template-columns:${tmpl}">${head}</div><div class="asc" data-asc style="grid-template-columns:${tmpl};grid-template-rows:repeat(${leaf}, minmax(var(--asc-rh), auto))">${cells}</div></div></section>`;
+}
+function ascHl(box,P){ box.querySelectorAll(".asc-n").forEach(x=>{ const q=x.dataset.pos; const on=P&&(P.startsWith(q)||q.startsWith(P)); x.classList.toggle("hl",!!on); x.classList.toggle("pin",(box.dataset.pin||"")===q&&!!q); }); box.querySelectorAll(".asc-rail").forEach(r=>{ const rp=r.dataset.rail; r.classList.toggle("hl", !!(P&&P.startsWith(rp)&&rp.length<P.length)); }); }
+
 function pedCell(label,name,idx,cls){
   return `<div class="cell ${cls||''}"><small>${label}</small>${name?(idx!=null?`<span>${hlink(idx,name)}</span>`:`<span>${esc(name)}</span>`):'<span class="na">Non renseigné</span>'}</div>`;
 }
@@ -252,9 +306,7 @@ function viewHorse(i){
   <div class="sub">${raceChip(h[1])}<span>${sexeTxt(h[2])}${h[3]?' · né'+(h[2]==='F'?'e':'')+' en '+yr(h[3]):''}</span></div>
   <div class="cols">
     <section class="panel"><h3>Identité</h3><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>
-    <section class="panel"><h3>Ascendance</h3><div class="ped-tree">
-      ${pedCell('Père',h[6],h._s_,'sire')}${pedCell('Mère',h[7],h._m_)}${pedCell('Père de la mère',h[8],pm)}
-    </div></section>
+    ${ascSection(i)}
   </div>
   <section class="section"><h3>Palmarès</h3>${ents.length?`<div class="tbl"><table><thead><tr><th>Année</th><th>Concours</th><th>Classe</th><th class="n">Rang</th><th class="n">Note</th><th class="n">Type</th><th class="n">Mouv.</th></tr></thead><tbody>
     ${ents.map(e=>{const c=D.C[e[0]];return `<tr><td>${c[0]}</td><td><a href="#c-${e[0]}">${esc(c[2])}</a><br><small class="nc">${esc(c[3])}</small></td><td>${esc(D.L[e[3]])}</td><td class="n rk">${rankCell(e)}</td><td class="n">${n(e[6])}</td><td class="n">${n(e[7])}</td><td class="n">${n(e[8])}</td></tr>`}).join('')}
