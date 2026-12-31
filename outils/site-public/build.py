@@ -39,6 +39,9 @@ for e in sorted(E,key=lambda e:(ci[e['concoursId']],e['classe'],e.get('rang') or
     st=1 if m.group(1).startswith('non classé') else 2; lab=lab[:m.start()]
   lab=re.sub(r"\s+—\s+(rang indiqué par l'utilisateur.*|rang 11 ou 12 attribué.*|notes illisibles.*)$","",lab)
   if e.get('rangInconnu') and not e.get('rang'): st=st or 2
+  statut=e.get('statut')
+  if statut=='Disqualifié': st=3
+  elif statut=='Absent': st=4
   Eout.append([ci[e['concoursId']],hi[e['horseId']],e['classe'],L(lab),e.get('dossard'),e.get('rang'),num(e.get('note')),num(typ),num(e.get('mouvement')),e.get('titre'),st,O(e.get('proprietaire'))])
 d={'C':Cout,'H':Hout,'E':Eout,'L':labs,'O':own,'maj':__import__('datetime').date.today().isoformat()}
 s=json.dumps(d,ensure_ascii=False,separators=(',',':'))
